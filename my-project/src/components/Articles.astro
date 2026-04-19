@@ -1,0 +1,446 @@
+---
+/**
+ * Articles.astro — Секция статей из CMS (превью, 6 штук)
+ *
+ * Показывает первые 6 опубликованных статей.
+ * Если статей больше 6 — появляется кнопка «Смотреть все»
+ * ведущая на /articles где все посты с пагинацией.
+ *
+ * Пропсы:
+ *   limit    — сколько показывать (default: 6)
+ *   tag      — фильтр по тегу
+ *   showTags — показывать теги (default: true)
+ *   heading  — заголовок секции
+ *   label    — лейбл над заголовком
+ */
+
+import Heading from "./elements/Heading.astro";
+
+interface Props {
+  limit?: number;
+  tag?: string;
+  showTags?: boolean;
+  heading?: string;
+  label?: string;
+}
+
+const {
+  limit = 6,
+  tag = "",
+  showTags = true,
+  heading = "Articles",
+  label = "Blog",
+} = Astro.props;
+
+interface Article {
+  id: number;
+  slug: string;
+  title: string;
+  body: string;
+  tags: string;
+  image: string | null;
+  created_at: string;
+}
+
+let articles: Article[] = [];
+let totalCount: number = 0;
+let loadError = false;
+
+try {
+  const mysql = await import("mysql2/promise");
+  const conn = await mysql.createConnection({
+    host: import.meta.env.DB_HOST || "localhost",
+    database: import.meta.env.DB_NAME || "siteadmin",
+    user: import.meta.env.DB_USER || "root",
+    password: import.meta.env.DB_PASS || "",
+    charset: "utf8mb4",
+  });
+
+  // Считаем общее кол-во для кнопки «Смотреть все»
+  let countSql =
+    "SELECT COUNT(*) as cnt FROM articles WHERE status='published'";
+  let params: string[] = [];
+  if (tag) {
+    countSql += " AND (tags=? OR tags LIKE ? OR tags LIKE ? OR tags LIKE ?)";
+    params = [tag, `${tag},%`, `%,${tag},%`, `%,${tag}`];
+  }
+  const [countRows] = await conn.execute(countSql, params);
+  totalCount = (countRows as any[])[0]?.cnt || 0;
+
+  // Загружаем статьи
+  let sql =
+    "SELECT id, slug, title, body, tags, image, created_at FROM articles WHERE status='published'";
+  if (tag) sql += " AND (tags=? OR tags LIKE ? OR tags LIKE ? OR tags LIKE ?)";
+  sql += ` ORDER BY created_at DESC LIMIT ${limit}`;
+
+  const [rows] = await conn.execute(sql, params);
+  articles = rows as Article[];
+  await conn.end();
+} catch (e) {
+  console.error("[Articles]", e);
+  loadError = true;
+}
+
+const hasMore = totalCount > limit;
+
+function formatDate(d: string) {
+  return new Date(d).toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+/** Убирает HTML-теги — чтобы в превью не показывался <p><strong>текст</strong></p> */
+function stripHtml(html: string): string {
+  return (html || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function truncate(t: string, n = 130) {
+  const plain = stripHtml(t);
+  return plain.length <= n ? plain : plain.slice(0, n).trim() + "…";
+}
+function parseTags(t: string) {
+  return (t || "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+---
+
+<section class="section articles-section" id="articles">
+  <div class="container">
+    <Heading label={label} title={heading} position="heading--center" />
+
+    <!-- Скелетон при отсутствии или медленном подключении -->
+    {
+      loadError && (
+        <div class="articles-grid">
+          {[1, 2, 3].map(() => (
+            <div class="article-card article-card--skeleton">
+              <div class="article-card__skeleton-img" />
+              <div class="article-card__skeleton-body">
+                <div class="article-card__skeleton-line article-card__skeleton-line--short" />
+                <div class="article-card__skeleton-line" />
+                <div class="article-card__skeleton-line article-card__skeleton-line--mid" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    <!-- Если статей нет -->
+    {
+      !loadError && articles.length === 0 && (
+        <div class="articles-empty">
+          <svg
+            width="48"
+            height="48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            viewBox="0 0 24 24"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <p>Статьи пока не опубликованы</p>
+        </div>
+      )
+    }
+
+    <!-- Публикация статей -->
+    {
+      !loadError && articles.length > 0 && (
+        <div class="articles-grid">
+          {articles.map((a) => {
+            const tags = parseTags(a.tags);
+            return (
+              <article class="article-card">
+                {/* Фото — если есть */}
+                {a.image && (
+                  <a
+                    href={`/articles/${a.slug || a.id}`}
+                    class="article-card__img-wrap"
+                  >
+                    <img
+                      src={`/uploads/${a.image}`}
+                      alt={a.title}
+                      class="article-card__img"
+                      loading="lazy"
+                    />
+                  </a>
+                )}
+
+                <div class="article-card__body">
+                  {/* Теги */}
+                  {showTags && tags.length > 0 && (
+                    <div class="article-card__tags">
+                      {tags.slice(0, 3).map((t) => (
+                        <span class="article-card__tag">{t}</span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Заголовок */}
+                  <h3 class="article-card__title">
+                    <a href={`/articles/${a.slug || a.id}`}>{a.title}</a>
+                  </h3>
+
+                  {/* Превью текста */}
+                  <p class="article-card__excerpt">{truncate(a.body, 130)}</p>
+
+                  {/* Футер */}
+                  <div class="article-card__footer">
+                    <time class="article-card__date" datetime={a.created_at}>
+                      {formatDate(a.created_at)}
+                    </time>
+                    <a
+                      class="article-card__more"
+                      href={`/articles/${a.slug || a.id}`}
+                    >
+                      Читать
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )
+    }
+
+    {/* Кнопка «Смотреть все» */}
+    {
+      hasMore && (
+        <div class="articles-more">
+          <a href="/articles" class="articles-more__btn">
+            Смотреть все статьи
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../styles/variables" as *;
+  @use "../styles/_mixins.scss" as *;
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $gap-lg;
+    @include lg {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @include sm {
+      grid-template-columns: 1fr;
+      gap: $gap-md;
+    }
+  }
+
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: $radius-lg;
+    border: 1px solid var(--color-border);
+    background: var(--body-color);
+    box-shadow: $card-shadow;
+    overflow: hidden;
+    transition:
+      box-shadow $duration $ease,
+      transform $duration $ease,
+      border-color $duration $ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-accent);
+      box-shadow:
+        $card-shadow,
+        0 0 0 1px var(--color-accent);
+      .article-card__more {
+        color: var(--color-accent);
+      }
+    }
+
+    /* Фото обложки */
+    &__img-wrap {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    &__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform $duration $ease;
+    }
+    &:hover &__img {
+      transform: scale(1.04);
+    }
+
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: $gap-sm;
+      padding: $gap-md;
+      flex: 1;
+    }
+
+    &__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    &__tag {
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: rgba(108, 99, 255, 0.1);
+      color: var(--color-accent);
+    }
+
+    &__title {
+      font-family: $font-4;
+      font-size: clamp(1.6rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-color);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      a {
+        color: inherit;
+      }
+    }
+
+    &__excerpt {
+      font-size: $fs-sm;
+      color: #5e6282;
+      line-height: 1.65;
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+
+    &__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: $gap-sm;
+      border-top: 1px solid var(--color-border);
+    }
+    &__date {
+      font-size: 1.2rem;
+      color: #aaa;
+      font-weight: 500;
+    }
+    &__more {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-color);
+      transition: color $duration $ease;
+    }
+
+    /* Скелетон */
+    &--skeleton {
+      pointer-events: none;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+  }
+
+  .article-card__skeleton-img {
+    width: 100%;
+    height: 160px;
+    background: var(--color-border);
+  }
+  .article-card__skeleton-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: $gap-md;
+  }
+  .article-card__skeleton-line {
+    height: 14px;
+    border-radius: 6px;
+    background: var(--color-border);
+    &--short {
+      width: 40%;
+    }
+    &--mid {
+      width: 70%;
+    }
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* Пустое состояние */
+  .articles-empty {
+    text-align: center;
+    padding: $gap-xl 0;
+    color: #aaa;
+    svg {
+      margin: 0 auto $gap-sm;
+      opacity: 0.4;
+    }
+    p {
+      font-size: $fs-md;
+    }
+  }
+
+  /* Кнопка «Смотреть все» */
+  .articles-more {
+    display: flex;
+    justify-content: center;
+    margin-top: $gap-lg;
+
+    &__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 32px;
+      border-radius: $radius-md;
+      border: 2px solid var(--color-accent);
+      color: var(--color-accent);
+      font-size: $fs-md;
+      font-weight: 600;
+      transition:
+        background $duration $ease,
+        color $duration $ease;
+
+      &:hover {
+        background: var(--color-accent);
+        color: #fff;
+        svg {
+          stroke: #fff;
+        }
+      }
+    }
+  }
+</style>

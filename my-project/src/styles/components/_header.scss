@@ -1,0 +1,119 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: $header-height;
+  z-index: 100;
+  transition: background $duration $ease;
+
+  &.is-scrolled {
+    @include glass;
+  }
+
+  &__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: $gap-xl;
+  }
+
+  &__logo {
+    margin-right: auto;
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: $gap-xl;
+
+    @include lg {
+      gap: $gap-md;
+    }
+
+    @include md {
+      position: fixed;
+      inset: 0;
+      flex-direction: column;
+      justify-content: start;
+      background: var(--body-color);
+      padding-top: 10rem;
+
+      // скрываем через transform вместо display
+      transform: translateX(100%);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        transform 0.3s $ease,
+        opacity 0.3s $ease,
+        visibility 0.3s $ease;
+
+      &.is-open {
+        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+  }
+
+  &__nav-link {
+    font-size: 1.7rem;
+    font-weight: 500;
+    color: #212832;
+    transition: color $duration $ease;
+    position: relative;
+
+    &:hover {
+      color: rgba(33, 40, 50, 0.85);
+    }
+
+    // Активная ссылка — текущая страница
+    // Класс is-active добавляется на сервере в Header.astro
+    &.is-active {
+      color: var(--color-accent);
+
+      &::after {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    &--dropdown {
+      @include flex-center;
+      gap: 0.5rem;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -3px; // отступ от текста
+      width: 0;
+      height: 2px;
+      background-color: #f1a501;
+      transition: width $duration $ease;
+    }
+
+    &:hover::after {
+      width: 85%;
+    }
+
+    @include md {
+      font-size: 2.4rem;
+
+      // Скрываем линию полностью
+      &::after {
+        display: none;
+      }
+
+      // Также стоит убрать hover-эффект, чтобы линия не вылезала при клике
+      &:hover::after {
+        width: 0;
+      }
+    }
+  }
+}

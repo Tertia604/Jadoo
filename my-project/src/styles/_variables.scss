@@ -1,0 +1,64 @@
+// SCSS
+$container-width: 1200px;
+$container-padding-x: 20px;
+
+// font
+$font-family: "Poppins", sans-serif;
+$second-family: "Roboto", sans-serif;
+$third-family: "Google Sans", sans-serif;
+$font-4: "Volkhov", serif;
+$fs-default: 1.6rem;
+
+// typography
+$fs-h1: clamp(2.4rem, 5vw, 5.6rem);
+$fs-h2: clamp(2rem, 4vw, 4rem);
+$fs-h3: clamp(1.8rem, 3vw, 2.8rem);
+$fs-md: clamp(1.4rem, 2vw, 1.8rem);
+$fs-sm: clamp(1.2rem, 1.5vw, 1.4rem);
+$fs-title: clamp(3rem, 5.5vw, 5rem);
+$fs-label: clamp(1.4rem, 1.8vw, 2rem);
+$fs-h1-title: clamp(3.8rem, 5.8vw, 8.4rem);
+
+// spacing
+$gap-xs: 0.8rem;
+$gap-sm: 1.6rem;
+$gap-md: 2.4rem;
+$gap-lg: 4rem;
+$gap-xl: 6.4rem;
+
+// radius
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 20px;
+
+// header
+$header-height: 8rem;
+
+// transitions
+$duration: 0.3s;
+$ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// shadow
+$card-shadow:
+  0 2px 3px 0 rgba(0, 0, 0, 0),
+  0 8px 7px 0 rgba(0, 0, 0, 0.01),
+  0 20px 13px 0 rgba(0, 0, 0, 0.01),
+  0 39px 25px 0 rgba(0, 0, 0, 0.01),
+  0 65px 47px 0 rgba(0, 0, 0, 0.02),
+  0 100px 80px 0 rgba(0, 0, 0, 0.02);
+
+// CSS
+:root {
+  --text-color: rgb(0, 0, 0);
+  --body-color: rgb(255, 255, 255);
+  --color-border: rgba(0, 0, 0, 0.25);
+  --color-accent: #6c63ff;
+  --glass-bg: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme="dark"] {
+  --text-color: rgb(255, 255, 255);
+  --body-color: rgb(0, 0, 0);
+  --color-border: rgba(255, 255, 255, 0.25);
+  --glass-bg: rgba(0, 0, 0, 0.5);
+}

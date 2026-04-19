@@ -1,0 +1,44 @@
+---
+interface Props {
+  label: string;
+  title?: string;
+  class?: string;
+  position?: string;
+}
+
+const { label, title, class: className, position } = Astro.props;
+---
+
+<div class={`${className} heading ${position ? `${position}` : ""}`}>
+  <span class="heading__label">{label}</span>
+  <h2 class="heading__title">{title}</h2>
+</div>
+
+<style lang="scss">
+  @use "../../styles/variables" as *;
+  @use "../../styles/_mixins.scss" as *;
+
+  .heading {
+    margin-bottom: $gap-xl;
+
+    &__label {
+      font-weight: 600;
+      font-size: $fs-md;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      color: #5e6282;
+    }
+
+    &__title {
+      font-family: $font-4;
+      font-weight: 700;
+      font-size: $fs-title;
+      text-transform: capitalize;
+      color: #14183e;
+    }
+
+    &--center {
+      text-align: center;
+    }
+  }
+</style>

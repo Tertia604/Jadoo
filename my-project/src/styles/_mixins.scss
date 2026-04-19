@@ -1,0 +1,36 @@
+@mixin sm {
+  @media (max-width: 576px) {
+    @content;
+  }
+}
+@mixin md {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+@mixin lg {
+  @media (max-width: 1024px) {
+    @content;
+  }
+}
+@mixin bg {
+  @media (max-width: 1200px) {
+    @content;
+  }
+}
+
+@mixin glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--color-border);
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin fluid-text($min, $max) {
+  font-size: clamp(#{$min}, 4vw, #{$max});
+}

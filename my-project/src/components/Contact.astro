@@ -1,0 +1,241 @@
+---
+import Heading from "./elements/Heading.astro";
+import Button from "./elements/Button.astro";
+import contactVideo from "../assets/video/contact-form.mp4";
+---
+
+<section class="section contact section--top" id="contact">
+  <div class="contact__video-bg">
+    <video
+      class="contact__video"
+      autoplay
+      muted
+      loop
+      playsinline
+      aria-hidden="true"
+    >
+      <source src={contactVideo} type="video/mp4" />
+    </video>
+    <div class="contact__overlay"></div>
+  </div>
+
+  <div class="contact__inner container">
+    <Heading
+      label="Contact us"
+      title="Ready to start your journey?"
+      class="contact__heading"
+      position="heading--center"
+    />
+
+    <form class="contact__form" id="contact-form" novalidate>
+      <div class="contact__grid">
+        <div class="contact__field">
+          <label for="contact-name" class="contact__label">Name</label>
+          <input
+            type="text"
+            class="contact__input"
+            id="contact-name"
+            placeholder="Your name"
+            name="name"
+            autocomplete="name"
+            required
+          />
+          <span class="contact__error" data-error="name"></span>
+        </div>
+
+        <div class="contact__field">
+          <label class="contact__label" for="contact-phone">Phone</label>
+          <input
+            class="contact__input"
+            type="tel"
+            id="contact-phone"
+            name="phone"
+            placeholder="+375 XX XXX-XX-XX"
+            autocomplete="tel"
+            required
+          />
+          <span class="contact__error" data-error="phone"></span>
+        </div>
+      </div>
+
+      <div class="contact__field">
+        <label class="contact__label" for="contact-message">Message</label>
+        <textarea
+          class="contact__input contact__input--textarea"
+          id="contact-message"
+          name="message"
+          placeholder="Tell us about your trip..."
+          rows="5"
+          spellcheck="false"
+          required></textarea>
+        <span class="contact__error" data-error="message"></span>
+      </div>
+
+      <!-- Для ботов -->
+      <div class="contact__honeypot" aria-hidden="true">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="contact__footer">
+        <Button
+          type="submit"
+          id="contact-submit"
+          showLoader={true}
+          class="contact__btn"
+        >
+          Send message
+        </Button>
+
+        <div class="contact__status" id="contact-status" aria-live="polite">
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  import IMask from "imask";
+
+  document.addEventListener("astro:page-load", () => {
+    const phoneInput = document.getElementById(
+      "contact-phone"
+    ) as HTMLInputElement;
+    let mask: any = null; // Переменная для хранения экземпляра маски
+
+    if (phoneInput) {
+      mask = IMask(phoneInput, {
+        mask: "+375 (00) 000-00-00",
+        lazy: false,
+      });
+
+      // ЧИСТЫЙ СПОСОБ: Исправляем фокус и выделение
+      phoneInput.addEventListener("focus", () => {
+        // Таймаут нужен, чтобы браузер успел завершить стандартное выделение (Select All)
+        setTimeout(() => {
+          // Ищем позицию первого нижнего подчеркивания
+          const firstEmptySlot = phoneInput.value.indexOf("_");
+          // Если поле пустое — ставим в начало (после +375), если частично заполнено — в конец текста
+          const pos =
+            firstEmptySlot !== -1 ? firstEmptySlot : phoneInput.value.length;
+
+          phoneInput.setSelectionRange(pos, pos);
+        }, 0);
+      });
+    }
+
+    const form = document.getElementById("contact-form") as HTMLFormElement;
+    const submitBtn = document.getElementById(
+      "contact-submit"
+    ) as HTMLButtonElement;
+    const status = document.getElementById("contact-status")!;
+
+    if (!form) return;
+
+    function showError(field: string, message: string) {
+      const el = form.querySelector(`[data-error="${field}"]`);
+      if (el) {
+        el.textContent = message;
+        el.classList.add("is-visible");
+      }
+      const input = form.querySelector(`[name="${field}"]`);
+      input?.classList.add("is-invalid");
+    }
+
+    function clearErrors() {
+      form.querySelectorAll("[data-error]").forEach((el) => {
+        el.textContent = "";
+        el.classList.remove("is-visible");
+      });
+      form.querySelectorAll(".is-invalid").forEach((el) => {
+        el.classList.remove("is-invalid");
+      });
+    }
+
+    function validate(): boolean {
+      clearErrors();
+      let valid = true;
+
+      // Используем querySelector напрямую для надежности
+      const name = (
+        form.querySelector("[name='name']") as HTMLInputElement
+      )?.value.trim();
+      const message = (
+        form.querySelector("[name='message']") as HTMLTextAreaElement
+      )?.value.trim();
+      const phoneValue = phoneInput.value;
+
+      // Валидация имени
+      if (!name || name.length < 2) {
+        showError("name", "Please enter your name");
+        valid = false;
+      }
+
+      // Валидация телефона (проверяем наличие пустых слотов маски)
+      if (phoneValue.includes("_")) {
+        showError("phone", "Введите номер полностью");
+        valid = false;
+      }
+
+      // Валидация сообщения
+      if (!message || message.length < 10) {
+        showError("message", "Message must be at least 10 characters");
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    function setLoading(loading: boolean) {
+      const submitBtn = document.getElementById(
+        "contact-submit"
+      ) as HTMLButtonElement;
+      if (!submitBtn) return;
+
+      submitBtn.classList.toggle("is-loading", loading);
+      submitBtn.disabled = loading;
+    }
+
+    function showStatus(type: "success" | "error", message: string) {
+      status.textContent = message;
+      status.className = `contact__status contact__status--${type} is-visible`;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+
+      setLoading(true);
+      status.className = "contact__status";
+
+      try {
+        const formData = new FormData(form);
+
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (res.ok) {
+          showStatus("success", "Message sent! We will get back to you soon.");
+          form.reset();
+        } else {
+          showStatus("error", "Something went wrong. Please try again.");
+        }
+      } catch {
+        showStatus("error", "Network error. Please check your connection.");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Убираем ошибку при вводе
+    form.querySelectorAll(".contact__input").forEach((input) => {
+      input.addEventListener("input", () => {
+        const name = (input as HTMLInputElement).name;
+        const error = form.querySelector(`[data-error="${name}"]`);
+        error?.classList.remove("is-visible");
+        input.classList.remove("is-invalid");
+      });
+    });
+  });
+</script>

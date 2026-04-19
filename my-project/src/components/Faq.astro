@@ -1,0 +1,123 @@
+---
+import Heading from "./elements/Heading.astro";
+import { Icon } from "astro-icon/components";
+
+const ACCORDION_ITEMS = [
+  {
+    question: "How do I book a trip?",
+    answer:
+      "Odit officia illum enim voluptatem consequatur. Choose a destination, pick your dates, then select the package that fits you best. Next, enter traveler details and confirm your booking. You will receive an email confirmation right away.",
+  },
+  {
+    question: "What payment methods do you support?",
+    answer:
+      "We accept major credit and debit cards, as well as popular online payment providers. After checkout, your payment status will be updated automatically and your trip will be reserved for a short period.",
+  },
+  {
+    question: "Can I change my booking?",
+    answer:
+      "Yes. If you need to adjust dates or the number of travelers, you can request changes from your booking page. Availability may vary, and some changes can have a service fee depending on timing.",
+  },
+  {
+    question: "Do you offer travel insurance?",
+    answer:
+      "Optional travel insurance is available during checkout. It can cover trip cancellation, medical emergencies, lost baggage, and other travel-related issues. You can choose the plan that matches your needs.",
+  },
+];
+---
+
+<section class="section faq" id="faq">
+  <div class="faq__inner container">
+    <Heading
+      label="Support"
+      title="Frequently Asked Questions"
+      class="faq__heading"
+      position="heading--center"
+    />
+
+    <div class="faq__list" data-accordion>
+      {
+        ACCORDION_ITEMS.map(({ question, answer }, index) => (
+          <div
+            class={`faq__item ${index === 0 ? "is-open" : ""}`}
+            data-accordion-item
+          >
+            <button
+              class="faq__trigger"
+              type="button"
+              data-accordion-trigger
+              aria-expanded={index === 0 ? "true" : "false"}
+            >
+              <span class="faq__question">{question}</span>
+              <Icon
+                class="faq__icon"
+                name="ph:caret-down"
+                width="22"
+                height="22"
+                aria-hidden="true"
+                data-accordion-icon
+              />
+            </button>
+
+            <div class="faq__panel" data-accordion-panel>
+              <div class="faq__content">{answer}</div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const accordions = document.querySelectorAll("[data-accordion]");
+
+    accordions.forEach((accordion) => {
+      const items = Array.from(
+        accordion.querySelectorAll("[data-accordion-item]")
+      );
+
+      function openOnly(targetIndex: number) {
+        items.forEach((item, idx) => {
+          const trigger = item.querySelector("[data-accordion-trigger]");
+          const isTarget = idx === targetIndex;
+
+          item.classList.toggle("is-open", isTarget);
+          if (trigger) {
+            trigger.setAttribute("aria-expanded", String(isTarget));
+          }
+        });
+      }
+
+      function closeAll() {
+        openOnly(-1);
+      }
+
+      items.forEach((item, idx) => {
+        const trigger = item.querySelector("[data-accordion-trigger]");
+        if (!trigger) return;
+
+        trigger.addEventListener("click", () => {
+          const isAlreadyOpen = item.classList.contains("is-open");
+          if (isAlreadyOpen) {
+            closeAll(); // можно закрыть все вручную
+            return;
+          }
+
+          openOnly(idx); // открываем выбранный и закрываем остальные
+        });
+      });
+
+      // На всякий случай синхронизируем aria-expanded с разметкой
+      items.forEach((item) => {
+        const trigger = item.querySelector("[data-accordion-trigger]");
+        if (!trigger) return;
+        trigger.setAttribute(
+          "aria-expanded",
+          item.classList.contains("is-open") ? "true" : "false"
+        );
+      });
+    });
+  });
+</script>

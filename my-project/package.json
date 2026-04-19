@@ -1,0 +1,43 @@
+{
+  "name": "my-template",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "arch": "powershell Compress-Archive -Path src, public, astro.config.mjs, package.json, tsconfig.json, .prettierrc -DestinationPath ../my-project.zip"
+  },
+  "dependencies": {
+    "@astrojs/node": "^10.0.3",
+    "@astrojs/sitemap": "^3.7.1",
+    "@fontsource/google-sans": "^5.2.1",
+    "@fontsource/poppins": "^5.2.7",
+    "@fontsource/roboto": "^5.2.10",
+    "@fontsource/volkhov": "^5.2.8",
+    "astro": "^6.0.4",
+    "astro-icon": "^1.1.5",
+    "imask": "^7.6.1",
+    "mysql2": "^3.11.5",
+    "nodemailer": "^8.0.3",
+    "pocketbase": "^0.26.8",
+    "swiper": "^12.1.2"
+  },
+  "devDependencies": {
+    "@iconify-json/ic": "^1.2.4",
+    "@iconify-json/material-symbols": "^1.2.62",
+    "@iconify-json/material-symbols-light": "^1.2.62",
+    "@iconify-json/mynaui": "^1.2.17",
+    "@iconify-json/pajamas": "^1.2.15",
+    "@iconify-json/ph": "^1.2.2",
+    "@prettier/plugin-php": "^0.25.0",
+    "@types/nodemailer": "^7.0.11",
+    "prettier": "^3.8.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "sass": "^1.98.0"
+  }
+}

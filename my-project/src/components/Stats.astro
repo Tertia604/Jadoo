@@ -1,0 +1,77 @@
+---
+const stats = [
+  { value: 500, suffix: "+", label: "Happy Clients" },
+  { value: 1200, suffix: "+", label: "Tours Completed" },
+  { value: 15, suffix: "", label: "Years Experience" },
+  { value: 98, suffix: "%", label: "Satisfaction Rate" },
+];
+---
+
+<section class="section stats">
+  <div class="stats__inner container">
+    <div class="stats__list">
+      {
+        stats.map((s) => (
+          <div class="stats__item">
+            <span
+              class="stats__number"
+              data-counter
+              data-target={s.value}
+              data-suffix={s.suffix}
+            >
+              0{s.suffix}
+            </span>
+            <p class="stats__label">{s.label}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    // Находим все элементы с атрибутом data-counter на странице
+    const counters = document.querySelectorAll<HTMLElement>("[data-counter]");
+
+    // Создаём наблюдатель за видимостью элементов в viewport
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          // Пропускаем элементы, которые ещё не попали в зону видимости
+          if (!entry.isIntersecting) return;
+
+          // Отписываемся от наблюдения — анимация должна сработать только один раз
+          observer.unobserve(entry.target);
+
+          const el = entry.target as HTMLElement;
+          const target = Number(el.dataset.target); // Конечное число, до которого считаем
+          const suffix = el.dataset.suffix ?? ""; // Суффикс после числа (%, +, k и т.д.)
+          const duration = 3200; // Длительность анимации в миллисекундах
+          const start = performance.now(); // Засекаем время старта анимации
+
+          const tick = (now: number) => {
+            const elapsed = now - start; // Сколько времени прошло
+            const progress = Math.min(elapsed / duration, 1); // Прогресс от 0 до 1
+
+            // Функция плавности: замедляется к концу (ease-out quartic)
+            const ease = 1 - Math.pow(1 - progress, 4);
+
+            // Записываем текущее значение счётчика в элемент
+            el.textContent = Math.floor(ease * target) + suffix;
+
+            // Пока анимация не завершена — запрашиваем следующий кадр
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+
+          // Запускаем первый кадр анимации
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.3 } // Срабатывает, когда 30% элемента видно на экране
+    );
+
+    // Подключаем наблюдатель к каждому найденному счётчику
+    counters.forEach((el) => observer.observe(el));
+  });
+</script>

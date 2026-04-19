@@ -1,0 +1,110 @@
+.stats {
+  &__inner {
+    // Прозрачный разделитель между секциями
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: 4rem 0;
+
+    @include md {
+      padding: 2rem 0;
+    }
+  }
+
+  &__list {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+
+    @include md {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 3rem 2rem;
+    position: relative;
+
+    // Вертикальный разделитель между элементами
+    & + & {
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 60%;
+        width: 1px;
+        background-color: var(--color-border);
+      }
+    }
+
+    @include md {
+      padding: 2.4rem 1.6rem;
+
+      // На сетке 2x2 — правая колонка получает левую границу
+      &:nth-child(odd) + &::before {
+        display: block;
+      }
+
+      // Нижняя строка получает верхнюю границу
+      &:nth-child(n + 3) {
+        border-top: 1px solid var(--color-border);
+      }
+
+      // Убираем боковой разделитель у чётных элементов нижней строки
+      &:nth-child(even):nth-child(n + 3)::before {
+        display: block;
+      }
+
+      &:nth-child(odd):nth-child(n + 3)::before {
+        display: none;
+      }
+    }
+
+    @include sm {
+      // На мобиле — одна колонка, только горизонтальные разделители
+      &::before {
+        display: none !important;
+      }
+
+      // &:nth-child(n + 2) {
+      //   border-top: 1px solid var(--color-border);
+      // }
+
+      // &:nth-child(n + 3) {
+      //   border-top: 1px solid var(--color-border);
+      // }
+    }
+  }
+
+  &__number {
+    display: block;
+    font-size: clamp(3.2rem, 5vw, 5.6rem);
+    font-weight: 700;
+    font-family: $font-4;
+    line-height: 1;
+    color: #df6951; // Основной акцент проекта (как hero__label)
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+
+    @include sm {
+      font-size: 4rem;
+    }
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: 500;
+    color: #5e6282; // Вторичный текст как hero__description
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0;
+    line-height: 1.4;
+  }
+}

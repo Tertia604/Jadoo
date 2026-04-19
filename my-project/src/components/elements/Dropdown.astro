@@ -1,0 +1,137 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  label: string;
+  children: { label: string; href: string }[];
+  class?: string;
+}
+
+const { label, children, class: className } = Astro.props;
+---
+
+<div class="header__dropdown">
+  <button class={className}>
+    {label}
+    <Icon name="ph:caret-down" />
+  </button>
+  <ul class="header__dropdown-list">
+    {
+      children.map(({ label, href }) => (
+        <li>
+          <a href={href} class="header__dropdown-item">
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style lang="scss">
+  @use "../../styles/variables" as *;
+  @use "../../styles/_mixins.scss" as *;
+
+  .header__dropdown {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    &:has(.header__nav-link--dropdown) {
+      padding: 0.5rem 1rem;
+      border-radius: $radius-sm;
+      border: 1px solid #f1a501;
+    }
+
+    &-list {
+      margin-top: $gap-xs;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: -$gap-xs;
+        left: 0;
+        right: 0;
+        height: $gap-xs;
+      }
+
+      position: absolute;
+      top: 100%;
+      left: auto;
+      right: 0;
+      background: var(--body-color);
+      border: 1px solid #f1a501;
+      border-radius: $radius-sm;
+      padding: 0.4rem 0;
+      min-width: 5rem;
+      list-style: none;
+      z-index: 200;
+
+      opacity: 0;
+      transform: translateY(10px);
+      visibility: hidden;
+
+      transition:
+        opacity $duration $ease,
+        transform $duration $ease,
+        visibility $duration $ease;
+
+      &.is-open {
+        opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+      }
+
+      @include md {
+        position: static;
+        transform: none;
+        margin-top: 1rem;
+        border: none;
+        padding: 0;
+        opacity: 1;
+        visibility: visible;
+        display: none;
+
+        &.is-open {
+          display: block;
+        }
+      }
+    }
+
+    &-item {
+      display: block;
+      padding: 0.8rem 1.6rem;
+      font-size: 1.4rem;
+      white-space: nowrap;
+      transition: opacity $duration $ease;
+
+      &:hover {
+        opacity: 0.7;
+      }
+
+      @include md {
+        &:hover {
+          opacity: initial;
+        }
+      }
+    }
+
+    svg {
+      transition: transform $duration $ease;
+    }
+
+    &:hover svg {
+      transform: rotate(-90deg);
+    }
+
+    @include md {
+      &:hover svg {
+        transform: none;
+      }
+
+      &.is-open svg {
+        transform: rotate(-90deg);
+      }
+    }
+  }
+</style>

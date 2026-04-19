@@ -1,0 +1,466 @@
+---
+/**
+ * TelegramWidget.astro — Плавающая кнопка Telegram
+ * Телефон — обязательное поле.
+ * Токен/chat_id берутся из MySQL через /api/tg-message (не из .env).
+ */
+---
+
+<div class="tg-widget" id="tgWidget">
+  <button
+    class="tg-widget__btn"
+    id="tgTrigger"
+    aria-label="Написать нам"
+    title="Написать нам"
+  >
+    <svg class="tg-widget__icon" viewBox="0 0 24 24" fill="currentColor">
+      <path
+        d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.94z"
+      ></path>
+    </svg>
+    <span class="tg-widget__label">Написать нам</span>
+  </button>
+
+  <div class="tg-widget__popup" id="tgPopup" role="dialog" aria-hidden="true">
+    <div class="tg-widget__popup-header">
+      <div class="tg-widget__popup-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#29b6f6">
+          <path
+            d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.94z"
+          ></path>
+        </svg>
+        Написать нам
+      </div>
+      <button class="tg-widget__close" id="tgClose" aria-label="Закрыть">
+        <svg
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          viewBox="0 0 24 24"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line><line
+            x1="6"
+            y1="6"
+            x2="18"
+            y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <p class="tg-widget__popup-hint">
+      Оставьте контакты — ответим в ближайшее время
+    </p>
+
+    <!-- Имя (необязательно) -->
+    <input
+      class="tg-widget__input"
+      id="tgName"
+      type="text"
+      placeholder="Ваше имя (необязательно)"
+      maxlength="100"
+      autocomplete="name"
+    />
+
+    <!-- Телефон — ОБЯЗАТЕЛЬНО -->
+    <div class="tg-widget__field-wrap">
+      <input
+        class="tg-widget__input tg-widget__input--phone"
+        id="tgPhone"
+        type="tel"
+        placeholder="+375 (___) ___-__-__"
+        maxlength="20"
+        autocomplete="tel"
+        required
+        aria-required="true"
+      />
+      <span class="tg-widget__required-badge">* обязательно</span>
+    </div>
+
+    <!-- Сообщение -->
+    <textarea
+      class="tg-widget__textarea"
+      id="tgMessage"
+      placeholder="Ваше сообщение..."
+      rows="3"
+      maxlength="1000"></textarea>
+
+    <div class="tg-widget__popup-footer">
+      <span class="tg-widget__status" id="tgStatus" aria-live="polite"></span>
+      <button class="tg-widget__send" id="tgSend" type="button">
+        Отправить
+        <svg
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          viewBox="0 0 24 24"
+        >
+          <line x1="22" y1="2" x2="11" y2="13"></line><polygon
+            points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tg-widget {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9000;
+  }
+
+  /* Кнопка */
+  .tg-widget__btn {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #29b6f6;
+    border: none;
+    border-radius: 0 10px 10px 0;
+    padding: 12px 10px 12px 8px;
+    cursor: pointer;
+    color: #fff;
+    box-shadow: 2px 2px 16px rgba(41, 182, 246, 0.35);
+    transition:
+      padding-right 0.25s,
+      background 0.15s;
+    overflow: hidden;
+  }
+  .tg-widget__btn:hover {
+    background: #039be5;
+    padding-right: 16px;
+  }
+  .tg-widget__btn:hover .tg-widget__label {
+    max-width: 120px;
+    opacity: 1;
+    margin-left: 8px;
+  }
+  .tg-widget__icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .tg-widget__label {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: "Inter", sans-serif;
+    transition:
+      max-width 0.25s,
+      opacity 0.2s,
+      margin 0.25s;
+  }
+
+  /* Попап */
+  .tg-widget__popup {
+    position: fixed;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%) translateX(-20px);
+    width: 300px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.22s,
+      transform 0.22s;
+    z-index: 9001;
+    overflow: hidden;
+  }
+  .tg-widget__popup.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) translateX(0);
+  }
+  .tg-widget__popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .tg-widget__popup-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: "Syne", "Inter", sans-serif;
+    color: #111;
+  }
+  .tg-widget__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #bbb;
+    padding: 4px;
+    border-radius: 5px;
+    display: flex;
+    transition: color 0.15s;
+  }
+  .tg-widget__close:hover {
+    color: #555;
+  }
+  .tg-widget__popup-hint {
+    padding: 10px 16px 0;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+  }
+
+  /* Поля */
+  .tg-widget__field-wrap {
+    position: relative;
+    margin: 10px 16px 0;
+  }
+  .tg-widget__required-badge {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    color: #ef4444;
+    pointer-events: none;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .tg-widget__input {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 10px 16px 0;
+    padding: 9px 11px;
+    border: 1.5px solid #e5e5ea;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: "Inter", sans-serif;
+    outline: none;
+    color: #111;
+    background: #fafafa;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+  }
+  /* Телефон в обёртке — ширина 100% обёртки, не лишний margin */
+  .tg-widget__field-wrap .tg-widget__input {
+    width: 100%;
+    margin: 0;
+  }
+  /* Отступ справа чтобы текст не уходил под метку */
+  .tg-widget__input--phone {
+    padding-right: 90px;
+  }
+
+  .tg-widget__input:focus,
+  .tg-widget__textarea:focus {
+    border-color: #29b6f6;
+    background: #fff;
+  }
+  .tg-widget__input.is-error {
+    border-color: #ef4444;
+    background: #fff8f8;
+  }
+
+  .tg-widget__textarea {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 10px 16px 0;
+    padding: 9px 11px;
+    border: 1.5px solid #e5e5ea;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: "Inter", sans-serif;
+    outline: none;
+    color: #111;
+    background: #fafafa;
+    transition: border-color 0.15s;
+    resize: vertical;
+    min-height: 68px;
+    box-sizing: border-box;
+  }
+
+  /* Футер */
+  .tg-widget__popup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 14px;
+    gap: 8px;
+  }
+  .tg-widget__status {
+    font-size: 11px;
+    flex: 1;
+    color: #888;
+  }
+  .tg-widget__status.success {
+    color: #10b981;
+  }
+  .tg-widget__status.error {
+    color: #ef4444;
+  }
+  .tg-widget__send {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #29b6f6;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .tg-widget__send:hover {
+    background: #039be5;
+  }
+  .tg-widget__send:disabled {
+    background: #b0d9f0;
+    cursor: default;
+  }
+
+  @media (max-width: 480px) {
+    .tg-widget__popup {
+      width: calc(100vw - 32px);
+      left: 8px;
+    }
+  }
+</style>
+
+<script>
+  // Оборачиваем всё в функцию инициализации
+  const initTgWidget = () => {
+    const trigger = document.getElementById("tgTrigger");
+    const popup = document.getElementById("tgPopup") as HTMLElement | null;
+    const closeBtn = document.getElementById("tgClose");
+    const sendBtn = document.getElementById(
+      "tgSend",
+    ) as HTMLButtonElement | null;
+    const statusEl = document.getElementById("tgStatus");
+    const msgInput = document.getElementById(
+      "tgMessage",
+    ) as HTMLTextAreaElement | null;
+    const nameInput = document.getElementById(
+      "tgName",
+    ) as HTMLInputElement | null;
+    const phoneInput = document.getElementById(
+      "tgPhone",
+    ) as HTMLInputElement | null;
+
+    // Проверяем наличие критических элементов
+    if (!trigger || !popup) return;
+
+    function openPopup() {
+      popup?.classList.add("is-open");
+      popup?.setAttribute("aria-hidden", "false");
+      setTimeout(() => phoneInput?.focus(), 120);
+    }
+
+    function closePopup() {
+      popup?.classList.remove("is-open");
+      popup?.setAttribute("aria-hidden", "true");
+      clearErr();
+    }
+
+    function setStatus(text: string, type: string) {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.className = "tg-widget__status " + type;
+    }
+
+    function clearErr() {
+      if (statusEl) {
+        statusEl.textContent = "";
+        statusEl.className = "tg-widget__status";
+      }
+    }
+
+    function validatePhone(v: string): boolean {
+      return v.replace(/\D/g, "").length >= 7;
+    }
+
+    // Привязываем события
+    trigger.addEventListener("click", openPopup);
+    closeBtn?.addEventListener("click", closePopup);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && popup?.classList.contains("is-open")) {
+        closePopup();
+      }
+    });
+
+    phoneInput?.addEventListener("input", () => {
+      const clean = phoneInput.value.replace(/[^\d+\-() ]/g, "");
+      if (phoneInput.value !== clean) phoneInput.value = clean;
+      phoneInput.classList.remove("is-error");
+      clearErr();
+    });
+
+    sendBtn?.addEventListener("click", async () => {
+      const phone = phoneInput?.value.trim() ?? "";
+      const msg = msgInput?.value.trim() ?? "";
+      const name = nameInput?.value.trim() ?? "";
+
+      if (!validatePhone(phone)) {
+        phoneInput?.classList.add("is-error");
+        phoneInput?.focus();
+        setStatus("Введите корректный номер телефона", "error");
+        return;
+      }
+
+      sendBtn!.disabled = true;
+      setStatus("Отправляю...", "");
+
+      try {
+        const r = await fetch("/api/tg-message", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, phone, message: msg }),
+        });
+        const d = await r.json();
+
+        if (d.ok) {
+          setStatus("Сообщение отправлено ✓", "success");
+          if (msgInput) msgInput.value = "";
+          if (nameInput) nameInput.value = "";
+          if (phoneInput) phoneInput.value = "";
+          setTimeout(closePopup, 2200);
+        } else {
+          setStatus(d.error || "Ошибка отправки", "error");
+        }
+      } catch {
+        setStatus("Нет соединения", "error");
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    });
+
+    msgInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        sendBtn?.click();
+      }
+    });
+  };
+
+  // Запускаем при первой загрузке
+  initTgWidget();
+
+  // И КЛЮЧЕВОЙ МОМЕНТ: Запускаем каждый раз при смене страницы в Astro
+  document.addEventListener("astro:page-load", initTgWidget);
+</script>

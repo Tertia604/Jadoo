@@ -1,0 +1,251 @@
+---
+import Heading from "./elements/Heading.astro";
+
+import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
+
+import tab1 from "../assets/image/discover/tab1-g.jpg";
+import tab11 from "../assets/image/discover/tab1-1.jpg";
+import tab12 from "../assets/image/discover/tab1-2.jpg";
+import tab2 from "../assets/image/discover/tab2-g.jpg";
+import tab21 from "../assets/image/discover/tab2-1.jpg";
+import tab22 from "../assets/image/discover/tab2-2.jpg";
+import tab3 from "../assets/image/discover/tab3-g.jpg";
+import tab31 from "../assets/image/discover/tab3-1.jpg";
+import tab32 from "../assets/image/discover/tab3-2.jpg";
+
+const TABS = [
+  { id: "tab1", label: "Tiniest" },
+  { id: "tab2", label: "Cheapest" },
+  { id: "tab3", label: "Most Popular" },
+];
+
+const TAB_CONTENT: Record<
+  string,
+  {
+    title: string;
+    location: string;
+    stars: number;
+    hash: string;
+    image: any;
+    description: string;
+  }[]
+> = {
+  tab1: [
+    {
+      title: "Agroton expands sown areas",
+      location: "Poland, Warsaw",
+      stars: 4,
+      hash: "Agroton+Warsaw+hotel",
+      image: tab1,
+      description:
+        "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Obcaecati facilis!",
+    },
+    {
+      title: "Silent Garden Inn",
+      location: "France, Paris",
+      stars: 5,
+      hash: "Silent+Garden+Inn+Paris",
+      image: tab11,
+      description:
+        "Cozy atmosphere and homemade breakfast in a quiet district of Paris.",
+    },
+    {
+      title: "The Tiny Loft",
+      location: "Netherlands, Amsterdam",
+      stars: 4,
+      hash: "The+Tiny+Loft+Amsterdam",
+      image: tab12,
+      description:
+        "Industrial style meet canal-side living in this compact design masterpiece.",
+    },
+  ],
+  tab2: [
+    {
+      title: "Budget Central Hostel",
+      location: "Poland, Krakow",
+      stars: 3,
+      hash: "Budget+Central+Hostel+Krakow",
+      image: tab2,
+      description:
+        "Perfect location for travelers who want to save money without sacrificing comfort and cleanliness.",
+    },
+    {
+      title: "City Echo Stay",
+      location: "Lithuania, Vilnius",
+      stars: 3,
+      hash: "City+Echo+Stay+Vilnius",
+      image: tab21,
+      description:
+        "Modern minimalist rooms at the best price in the city center.",
+    },
+    {
+      title: "Green Way Guest House",
+      location: "Belarus, Mogilev",
+      stars: 2,
+      hash: "Green+Way+Guest+House+Mogilev",
+      image: tab22,
+      description:
+        "Eco-friendly stay with a touch of local hospitality and traditional breakfast.",
+    },
+  ],
+  tab3: [
+    {
+      title: "Ocean Breeze Resort",
+      location: "Spain, Barcelona",
+      stars: 5,
+      hash: "Ocean+Breeze+Resort+Barcelona",
+      image: tab3,
+      description:
+        "Luxury seaside resort with stunning views, infinity pool, and premium service.",
+    },
+    {
+      title: "Mountain Escape Lodge",
+      location: "Switzerland, Zermatt",
+      stars: 4,
+      hash: "Mountain+Escape+Lodge+Zermatt",
+      image: tab31,
+      description:
+        "Charming alpine lodge surrounded by breathtaking mountain landscapes and fresh air.",
+    },
+    {
+      title: "Urban Night Hotel",
+      location: "Germany, Berlin",
+      stars: 4,
+      hash: "Urban+Night+Hotel+Berlin",
+      image: tab32,
+      description:
+        "Stylish hotel in the heart of Berlin, perfect for nightlife and city exploration.",
+    },
+  ],
+};
+---
+
+<section class="discover section section--top" id="discover">
+  <div class="discover__inner container">
+    <Heading
+      label="Discover Places"
+      title="Explore the World Your Way"
+      class="discover__heading"
+      position="heading--center"
+    />
+
+    <!-- Навигация табов -->
+    <div class="discover__tabs">
+      <div class="discover__nav" role="tablist">
+        {
+          TABS.map(({ id, label }, i) => (
+            <button
+              class={`discover__tab ${i === 0 ? "is-active" : ""}`}
+              role="tab"
+              aria-selected={i === 0 ? "true" : "false"}
+              data-tab={id}
+              id={`tab-${id}`}
+              aria-controls={`panel-${id}`}
+              aria-label={`Show ${label} places`}
+            >
+              {label}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- Контент для табов -->
+      <div class="discover__content">
+        {
+          TABS.map(({ id }, i) => (
+            <div
+              class={`discover__panel ${i === 0 ? "is-active" : ""}`}
+              role="tabpanel"
+              data-panel={id}
+              id={`panel-${id}`}
+              aria-labelledby={`tab-${id}`}
+              tabindex="0"
+            >
+              <div class="discover__grid">
+                {(TAB_CONTENT[id] ?? []).map(
+                  (
+                    { title, location, stars, image, description, hash },
+                    idx
+                  ) => (
+                    <div class={`discover__card discover__card--${idx + 1}`}>
+                      <a
+                        class="discover__image-wrap"
+                        href={`https://www.google.com/search?q=${hash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Search ${title}`}
+                      >
+                        <Image
+                          src={image}
+                          alt={title}
+                          class="discover__image"
+                          width={400}
+                          height={300}
+                        />
+                        <span class="discover__search-label">
+                          <Icon
+                            name="ic:sharp-search"
+                            aria-hidden="true"
+                            class="discover__search-icon"
+                          />
+                        </span>
+                      </a>
+                      <div class="discover__info">
+                        <div>
+                          <h3 class="discover__title">{title}</h3>
+                          <p class="discover__location">{location}</p>
+                          <div class="discover__stars">
+                            {Array.from({ length: 5 }, (_, i) => (
+                              <Icon
+                                name={
+                                  i < stars
+                                    ? "ic:sharp-star"
+                                    : "ic:sharp-star-outline"
+                                }
+                                aria-hidden="true"
+                                class={`discover__star ${i < stars ? "discover__star--filled" : "discover__star--empty"}`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        <p class="discover__description">{description}</p>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const btns = document.querySelectorAll("[data-tab]");
+    const panels = document.querySelectorAll("[data-panel]");
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+
+        btns.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-selected", "false");
+        });
+
+        panels.forEach((p) => p.classList.remove("is-active"));
+
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-selected", "true");
+
+        document
+          .querySelector(`[data-panel="${target}"]`)
+          ?.classList.add("is-active");
+      });
+    });
+  });
+</script>

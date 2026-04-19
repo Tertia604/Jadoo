@@ -1,0 +1,349 @@
+.footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: $gap-xl;
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-xl;
+  }
+
+  // ─── Верхняя часть ───────────────────────────────
+  &__top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: $gap-xl;
+
+    @include lg {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @include md {
+      grid-template-columns: 1fr;
+      gap: $gap-lg;
+    }
+  }
+
+  // ─── Бренд ───────────────────────────────────────
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-md;
+  }
+
+  &__logo {
+    display: inline-block;
+    width: fit-content;
+  }
+
+  &__desc {
+    font-size: $fs-sm;
+    color: var(--text-color);
+    opacity: 0.6;
+    line-height: 1.7;
+    max-width: 300px;
+    margin: 0;
+  }
+
+  &__social {
+    display: flex;
+    gap: $gap-sm;
+  }
+
+  &__social-link {
+    @include flex-center;
+    width: 38px;
+    height: 38px;
+    border-radius: $radius-sm;
+    border: 1px solid var(--color-border);
+    color: var(--text-color);
+    transition:
+      border-color $duration $ease,
+      color $duration $ease,
+      background $duration $ease;
+
+    &:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    }
+  }
+
+  // ─── Навигация ────────────────────────────────────
+  &__col-title {
+    font-size: $fs-sm;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.4;
+    margin: 0 0 $gap-md;
+  }
+
+  &__nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $gap-sm;
+  }
+
+  &__nav-link {
+    font-size: $fs-sm;
+    color: var(--text-color);
+    opacity: 0.7;
+    transition:
+      opacity $duration $ease,
+      color $duration $ease;
+
+    &:hover {
+      opacity: 1;
+      color: var(--color-accent);
+    }
+  }
+
+  // ─── Галерея 3×3 ─────────────────────────────────
+
+  &__gallery-col {
+    @include lg {
+      grid-column: span 2;
+    }
+  }
+
+  &__gallery {
+    display: grid;
+    // Фиксированные 3 колонки для десктопа
+    grid-template-columns: repeat(3, 80px);
+    gap: 6px;
+    width: fit-content;
+    // Центрируем саму сетку внутри колонки, если она шире 256px
+    justify-content: center;
+
+    @include lg {
+      // Разрешаем перенос и гибкость
+      grid-template-columns: repeat(auto-fit, minmax(80px, 110px));
+      max-width: 100%;
+      width: 100%;
+      // Центрирует элементы в строке (особенно последнюю строку)
+      justify-content: center;
+    }
+
+    @include md {
+      // На мобилках делаем чуть меньше min-width, чтобы влезло больше в ряд
+      grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+      gap: 8px;
+      justify-content: center;
+    }
+  }
+
+  &__gallery-btn {
+    display: block;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    overflow: hidden;
+    cursor: pointer;
+    aspect-ratio: 1;
+    background: var(--color-border);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition:
+        transform 0.4s $ease,
+        opacity 0.3s $ease;
+    }
+
+    &:hover img {
+      transform: scale(1.08);
+      opacity: 0.85;
+    }
+  }
+
+  // ─── Нижняя часть ─────────────────────────────────
+  &__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $gap-md 0;
+    border-top: 1px solid var(--color-border);
+
+    @include md {
+      flex-direction: column;
+      gap: $gap-sm;
+      text-align: center;
+    }
+  }
+
+  &__copy {
+    font-size: $fs-sm;
+    color: #b6b6b6;
+    margin: 0;
+  }
+
+  &__bottom-links {
+    display: flex;
+    gap: $gap-md;
+
+    @include sm {
+      flex-direction: column;
+      gap: $gap-xs;
+      align-items: center;
+    }
+  }
+
+  &__bottom-link {
+    font-size: $fs-sm;
+    opacity: 0.45;
+    transition: opacity $duration $ease;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// ─── Лайтбокс ──────────────────────────────────────
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s $ease;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: $gap-md;
+    padding: $gap-md;
+    max-width: 90vw;
+
+    @include sm {
+      gap: $gap-xs;
+      padding: $gap-sm;
+    }
+  }
+
+  &__img-wrap {
+    max-width: 75vw;
+    max-height: 80vh;
+
+    @include sm {
+      max-width: 82vw;
+    }
+  }
+
+  &__img {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: $radius-md;
+    object-fit: contain;
+  }
+
+  &__close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    @include flex-center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+    transition: background $duration $ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+  }
+
+  &__arrow {
+    @include flex-center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+    transition: background $duration $ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    @include sm {
+      width: 34px;
+      height: 34px;
+    }
+  }
+
+  &__counter {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: $fs-sm;
+    color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* Базовый контейнер для тултипа */
+.tooltip-owner {
+  position: relative;
+  cursor: help; /* Иконка вопроса вместо обычной стрелки */
+}
+
+/* Окошко тултипа */
+.tooltip-owner::before {
+  content: attr(data-tooltip); /* Берем текст из атрибута HTML */
+  position: absolute;
+  bottom: 125%; /* Позиция над текстом */
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+
+  /* Стилизация */
+  background-color: #333;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap; /* Чтобы текст не переносился */
+
+  /* Состояние по умолчанию (скрыто) */
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  pointer-events: none; /* Чтобы тултип не мешал мышке */
+  z-index: 100;
+}
+
+/* Эффект при наведении */
+.tooltip-owner:hover::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}

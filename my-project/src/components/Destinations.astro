@@ -1,0 +1,116 @@
+---
+import Heading from "./elements/Heading.astro";
+import Image from "astro/components/Image.astro";
+import { Icon } from "astro-icon/components";
+
+import destinations1 from "../assets/image/destinations/destinations-slide1.jpg";
+import destinations2 from "../assets/image/destinations/destinations-slide2.jpg";
+import destinations3 from "../assets/image/destinations/destinations-slide3.jpg";
+import destinations4 from "../assets/image/destinations/destinations-slide4.jpg";
+
+const SLIDES = [
+  {
+    url: destinations1,
+    label: "Rome, Italy",
+    description: "10 Days Trip",
+    price: "$5,42k",
+  },
+  {
+    url: destinations2,
+    label: "London, UK",
+    description: "12 Days Trip",
+    price: "$4,2k",
+  },
+  {
+    url: destinations3,
+    label: "Full Europe",
+    description: "28 Days Trip",
+    price: "$8,11k",
+  },
+  {
+    url: destinations4,
+    label: "Japan",
+    description: "8 Days Trip",
+    price: "$2,33k",
+  },
+];
+---
+
+<section class="section destinations" id="destinations">
+  <div class="destinations__inner container">
+    <Heading
+      label="Top Selling"
+      title="Top Destinations"
+      class="destinations__heading"
+      position="heading--center"
+    />
+
+    <div class="swiper destinations__swiper" id="destinations-swiper">
+      <div class="swiper-wrapper">
+        {
+          SLIDES.map(({ url, label, description, price }) => (
+            <div class="swiper-slide">
+              <div class="destination-card">
+                <Image src={url} alt={label} class="destination-card__img" />
+                <div class="destination-card__info">
+                  <div class="destination-card__top">
+                    <p class="destination-card__title">{label}</p>
+                    <span>{price}</span>
+                  </div>
+                  <div class="destination-card__bottom">
+                    <Icon
+                      name="mynaui:navigation-one-solid"
+                      width="24"
+                      height="24"
+                    />
+                    <span class="destination-card__description">
+                      {description}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div class="swiper-pagination container"></div>
+  </div>
+</section>
+
+<script>
+  import Swiper from "swiper";
+  import { Pagination, Navigation, Autoplay } from "swiper/modules";
+
+  type SwiperElement = HTMLElement & { swiper?: Swiper };
+
+  document.addEventListener("astro:page-load", () => {
+    const el = document.getElementById("destinations-swiper") as SwiperElement;
+    if (!el) return;
+
+    // уничтожаем старый если есть
+    if (el.swiper) {
+      el.swiper.destroy(true, true);
+    }
+
+    new Swiper(el, {
+      modules: [Pagination, Navigation, Autoplay],
+      slidesPerView: 3,
+      spaceBetween: 60,
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+      },
+      autoplay: {
+        delay: 3000,
+        disableOnInteraction: false,
+        pauseOnMouseEnter: true,
+      },
+      breakpoints: {
+        1024: { slidesPerView: 3, spaceBetween: 60 },
+        576: { slidesPerView: 2, spaceBetween: 30 },
+        320: { slidesPerView: 1, spaceBetween: 20 },
+      },
+    });
+  });
+</script>

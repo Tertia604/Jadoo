@@ -1,0 +1,36 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Hero from "../components/Hero.astro";
+import Category from "../components/Category.astro";
+import Destinations from "../components/Destinations.astro";
+import Faq from "../components/Faq.astro";
+import Discover from "../components/Discover.astro";
+import Stats from "../components/Stats.astro";
+import Map from "../components/Map.astro";
+// import HotSection from "../components/HotSection.astro";
+import Articles from "../components/Articles.astro";
+---
+
+<Layout
+  title="Jadoo"
+  description="Что делает продукт и для кого. 150-160 символов."
+  image="/og-image.png"
+>
+  <Header />
+
+  <main>
+    <Hero />
+    <Articles limit={6} showTags={false} />
+    <!-- <HotSection /> -->
+    <Stats />
+    <Category />
+    <Destinations />
+    <Faq />
+    <Discover />
+    <Map />
+  </main>
+
+  <Footer />
+</Layout>

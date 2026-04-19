@@ -1,0 +1,224 @@
+---
+/**
+ * Header.astro — Шапка сайта
+ * ─────────────────────────────────────────────
+ * Активная ссылка определяется на сервере (SSR):
+ *   - для /articles и /about — точное совпадение pathname
+ *   - для якорных ссылок (/#destinations) — только на главной
+ * Активная ссылка получает класс is-active → подчёркивание акцентным цветом
+ */
+
+import Image from "astro/components/Image.astro";
+import Dropdown from "./elements/Dropdown.astro";
+import { Icon } from "astro-icon/components";
+import logo from "../assets/image/logo.svg";
+
+const NAV_LINKS = [
+  { label: "Destinations", href: "/#destinations" },
+  { label: "Support", href: "/#faq" },
+  { label: "Discover", href: "/#discover" },
+  { label: "Articles", href: "/articles" },
+  { label: "About Us", href: "/about" },
+  {
+    label: "Differents",
+    href: "#",
+    children: [
+      { label: "Пример 1", href: "/test-1" },
+      { label: "Какой-то пример 2", href: "/test-2" },
+      { label: "Sub item 3", href: "/test-3" },
+    ],
+  },
+];
+
+// Определяем активную ссылку на сервере по текущему URL
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  // Якорные ссылки (/#section) активны только на главной
+  if (href.startsWith("/#")) return currentPath === "/";
+  // Главная — только точное совпадение
+  if (href === "/") return currentPath === "/";
+  // Точное совпадение: /articles активен ТОЛЬКО на /articles
+  // но НЕ на /articles/moy-post
+  return currentPath === href;
+}
+---
+
+<header class="header" id="header">
+  <div class="header__inner container">
+    <a href="/" class="header__logo">
+      <Image src={logo} alt="Logo" width={115} height={34} />
+    </a>
+
+    <nav class="header__nav" id="header-nav">
+      {
+        NAV_LINKS.map(({ label, href, children }) =>
+          children ? (
+            <Dropdown
+              label={label}
+              children={children}
+              class="header__nav-link header__nav-link--dropdown"
+            />
+          ) : (
+            <a
+              href={href}
+              class={`header__nav-link ${isActive(href) ? "is-active" : ""}`}
+            >
+              {label}
+            </a>
+          ),
+        )
+      }
+    </nav>
+
+    <!-- Hamburger -->
+    <div class="burger" id="burger-btn" aria-label="Меню">
+      <Icon class="burger__icon burger__icon--open" name="pajamas:hamburger" />
+      <Icon
+        class="burger__icon burger__icon--close"
+        name="material-symbols:close"
+      />
+    </div>
+  </div>
+</header>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const burger = document.getElementById("burger-btn")!;
+    const nav = document.getElementById("header-nav")!;
+    const header = document.getElementById("header")!;
+
+    document.querySelectorAll(".header__dropdown").forEach((dropdown) => {
+      const list = dropdown.querySelector(".header__dropdown-list")!;
+      dropdown.addEventListener("mouseenter", () => {
+        if (window.innerWidth > 768) list.classList.add("is-open");
+      });
+      dropdown.addEventListener("mouseleave", () => {
+        if (window.innerWidth > 768) list.classList.remove("is-open");
+      });
+      dropdown
+        .querySelector(".header__nav-link--dropdown")!
+        .addEventListener("click", () => {
+          if (window.innerWidth <= 768) {
+            list.classList.toggle("is-open");
+            dropdown.classList.toggle("is-open");
+          }
+        });
+    });
+
+    let scrollY = 0;
+
+    function openMenu() {
+      scrollY = window.scrollY;
+      document.body.style.top = `-${scrollY}px`;
+      nav.classList.add("is-open");
+      burger.classList.add("is-active");
+      document.body.classList.add("is-lock");
+    }
+    function closeMenu() {
+      nav.classList.remove("is-open");
+      burger.classList.remove("is-active");
+      document.body.classList.remove("is-lock");
+      document.body.style.top = "";
+      window.scrollTo({ top: scrollY, behavior: "auto" });
+    }
+
+    burger.addEventListener("click", () => {
+      nav.classList.contains("is-open") ? closeMenu() : openMenu();
+    });
+
+    nav
+      .querySelectorAll(".header__nav-link:not(.header__nav-link--dropdown)")
+      .forEach((link) => {
+        link.addEventListener("click", () => {
+          if (nav.classList.contains("is-open")) closeMenu();
+        });
+      });
+
+    function scrollToHashId(id: string) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const prefersReduced = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      )?.matches;
+      target.scrollIntoView({
+        block: "start",
+        behavior: prefersReduced ? "auto" : "smooth",
+      });
+      history.pushState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}#${id}`,
+      );
+    }
+
+    nav.querySelectorAll(".header__nav-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const href = (link as HTMLAnchorElement).getAttribute("href") ?? "";
+        if (!href.includes("#")) return;
+        const url = new URL(href, window.location.href);
+        if (url.pathname !== window.location.pathname) return;
+        if (!url.hash) return;
+        const id = decodeURIComponent(url.hash.slice(1));
+        if (!id || !document.getElementById(id)) return;
+        e.preventDefault();
+        setTimeout(() => scrollToHashId(id), 0);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) closeMenu();
+    });
+
+    // Добавляем класс is-scrolled когда проскроллили вниз
+    window.addEventListener(
+      "scroll",
+      () => {
+        header.classList.toggle("is-scrolled", window.scrollY > 20);
+      },
+      { passive: true },
+    );
+
+    // ── Scroll Spy — активная ссылка по секции ───────────
+    // Следим за секциями с id и выдаём is-active нужной ссылке в хедере.
+    // Работает на всех страницах — если секций нет, просто ничего не делает.
+    const sections = document.querySelectorAll("section[id]");
+
+    function scrollSpy() {
+      if (!sections.length) return;
+      const scrollY = window.scrollY;
+      // Чтобы вовремя выдавался класс
+      const OFFSET = 130; // высота хедера + небольшой запас
+
+      let activeId: string | null = null;
+
+      sections.forEach((section) => {
+        const el = section as HTMLElement;
+        const top = el.offsetTop - OFFSET;
+        const bottom = top + el.offsetHeight;
+        if (scrollY >= top && scrollY < bottom) {
+          activeId = el.getAttribute("id");
+        }
+      });
+
+      // Снимаем is-active со всех якорных ссылок хедера
+      document
+        .querySelectorAll<HTMLAnchorElement>(".header__nav-link")
+        .forEach((link) => {
+          const href = link.getAttribute("href") || "";
+          // Обрабатываем якорные ссылки: /#destinations, /#faq и т.д.
+          if (!href.includes("#")) return;
+          const hash = href.split("#")[1];
+          if (activeId && hash === activeId) {
+            link.classList.add("is-active");
+          } else {
+            link.classList.remove("is-active");
+          }
+        });
+    }
+
+    // Запускаем сразу (на случай если страница открыта уже с прокруткой)
+    scrollSpy();
+    window.addEventListener("scroll", scrollSpy, { passive: true });
+  });
+</script>

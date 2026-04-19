@@ -1,0 +1,384 @@
+---
+/**
+ * ─────────────────────────────────────────────────────────
+ * src/pages/articles/[slug].astro — Страница статьи
+ * ─────────────────────────────────────────────────────────
+ *
+ * URL: /articles/moy-post  (slug вместо числового ID)
+ *
+ * Что делает этот файл:
+ *  - Загружает статью из MySQL по slug
+ *  - Если slug не найден — редиректит на /404
+ *  - Подставляет SEO title/description (из БД или авто)
+ *  - Использует фото статьи как og:image при шаринге
+ *  - Считает время чтения по количеству слов
+ *  - Показывает 3 похожих статьи снизу
+ *
+ * Зависимости:
+ *  - mysql2 (npm install mysql2)
+ *  - .env: DB_HOST, DB_NAME, DB_USER, DB_PASS
+ * ─────────────────────────────────────────────────────────
+ */
+
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+
+import { Image } from "astro:assets";
+
+// Типизация статьи из БД
+interface Article {
+  id: number;
+  title: string;
+  slug: string;
+  body: string;
+  tags: string;
+  image: string | null;
+  seo_title: string | null; // кастомный <title> для поисковиков
+  seo_description: string | null; // кастомный <meta description>
+  created_at: string;
+  updated_at: string;
+}
+
+// Загрузка статьи по slug
+const { slug } = Astro.params;
+let article: Article | null = null;
+let loadError = false;
+
+try {
+  const mysql = await import("mysql2/promise");
+  const conn = await mysql.createConnection({
+    host: import.meta.env.DB_HOST || "localhost",
+    database: import.meta.env.DB_NAME || "siteadmin",
+    user: import.meta.env.DB_USER || "root",
+    password: import.meta.env.DB_PASS || "",
+    charset: "utf8mb4",
+  });
+
+  const [rows] = (await conn.query(
+    `SELECT id, title, slug, body, tags, image,
+          seo_title, seo_description, created_at, updated_at
+   FROM articles
+   WHERE slug = ? AND status = 'published'
+   LIMIT 1`,
+    [slug],
+  )) as [Article[], any];
+  await conn.end();
+
+  article = (rows as Article[])[0] || null;
+} catch (e) {
+  console.error("[article/slug] Ошибка загрузки:", e);
+  loadError = true;
+}
+
+// Статья не найдена или не опубликована → 404
+if (!article && !loadError) {
+  return Astro.redirect("/404");
+}
+
+/** Форматирует дату: "15 апреля 2026" */
+function formatDate(d: string) {
+  return new Date(d).toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/** Парсит строку тегов в массив */
+function parseTags(t: string) {
+  return (t || "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Считает приблизительное время чтения.
+ * Средний читатель осиливает ~200 слов/мин на русском.
+ * Минимум — 1 минута.
+ */
+function readingTime(text: string): number {
+  const words = (text || "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+// Мета-данные для <head>
+// Приоритет: SEO-поля из БД → автогенерация из контента
+const pageTitle = article?.seo_title || article?.title || "Статья";
+const pageDescription =
+  article?.seo_description ||
+  (article?.body || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .slice(0, 155)
+    .trim() + "…";
+
+// OG-изображение: фото статьи или дефолтный og-image сайта
+const ogImage = article?.image ? `/uploads/${article.image}` : "/og-image.png";
+
+// Полный URL для og:url (используется при шаринге в соцсетях)
+const siteUrl = import.meta.env.SITE || "https://твой-домен.ru";
+const pageUrl = `${siteUrl}/articles/${slug}`;
+
+const tags = parseTags(article?.tags || "");
+const readMin = readingTime(article?.body || "");
+---
+
+<!--
+  Layout принимает title, description, image — они попадают в <head>.
+  Дополнительные OG-теги (og:url, article:published_time) добавляем ниже через slot="head".
+-->
+<Layout title={pageTitle} description={pageDescription} image={ogImage}>
+  <!--
+    Дополнительные мета-теги специфичные для статьи.
+    Базовые og:title, og:description, og:image уже в Layout.astro
+  -->
+  <meta slot="head" property="og:type" content="article" />
+  <meta slot="head" property="og:url" content={pageUrl} />
+  <meta
+    slot="head"
+    property="article:published_time"
+    content={article?.created_at || ""}
+  />
+  <meta
+    slot="head"
+    property="article:modified_time"
+    content={article?.updated_at || ""}
+  />
+  {tags.map((t) => <meta slot="head" property="article:tag" content={t} />)}
+
+  <Header />
+
+  <main>
+    <article class="article-page section">
+      <div class="container">
+        <!-- Хлебные крошки: Главная → Блог → Название -->
+        <nav class="article-page__breadcrumb" aria-label="Навигация">
+          <a href="/">Главная</a>
+          <span aria-hidden="true">›</span>
+          <a href="/articles">Блог</a>
+          <span aria-hidden="true">›</span>
+          <span>{article?.title}</span>
+        </nav>
+
+        <!-- Если не удалось загрузить статью -->
+        {
+          loadError && (
+            <div class="article-page__error">
+              Не удалось загрузить статью. Попробуйте позже.
+            </div>
+          )
+        }
+
+        {
+          article && (
+            <>
+              {/* Теги */}
+              {tags.length > 0 && (
+                <div class="article-page__tags">
+                  {tags.map((t) => (
+                    <span class="article-page__tag">{t}</span>
+                  ))}
+                </div>
+              )}
+
+              {/* Фото обложки — если есть */}
+              {article.image && (
+                <div class="article-page__cover">
+                  <img
+                    src={`/uploads/${article.image}`}
+                    alt={article.title}
+                    class="article-page__cover-img"
+                    loading="eager"
+                    fetchpriority="high"
+                    width="1200"
+                    height="400"
+                  />
+                </div>
+              )}
+
+              {/* Заголовок статьи */}
+              <h1 class="article-page__title">{article.title}</h1>
+
+              {/* Мета-строка: дата + время чтения */}
+              <div class="article-page__meta">
+                <time datetime={article.created_at}>
+                  {formatDate(article.created_at)}
+                </time>
+                {/* Время чтения считается по кол-ву слов (~200 слов/мин) */}
+                <span class="article-page__read-time">
+                  <svg
+                    width="13"
+                    height="13"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  {readMin}&nbsp;мин чтения
+                </span>
+              </div>
+
+              {/* Тело статьи.
+                set:html рендерит HTML-разметку если она есть,
+                переносы строк заменяются на <br> для plain text. */}
+              <div class="article-page__body">
+                <Fragment set:html={article.body.replace(/\n/g, "<br>")} />
+              </div>
+            </>
+          )
+        }
+
+        {/* Кнопка "назад" */}
+        <div class="article-page__back">
+          <a href="/articles" class="article-page__back-link">Все статьи</a>
+        </div>
+      </div>
+    </article>
+
+    {/* Похожие/другие статьи внизу страницы */}
+    <!-- <Articles
+      label="Читайте также"
+      heading="Другие материалы"
+      limit={3}
+    /> -->
+  </main>
+
+  <Footer />
+</Layout>
+
+<style lang="scss">
+  @use "../../styles/variables" as *;
+  @use "../../styles/_mixins.scss" as *;
+
+  .article-page {
+    padding-top: $header-height;
+
+    /* ── Хлебные крошки ── */
+    &__breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.3rem;
+      color: #aaa;
+      margin-bottom: $gap-md;
+      flex-wrap: wrap;
+
+      a {
+        color: #f1a501;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+    }
+
+    /* ── Теги ── */
+    &__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: $gap-sm;
+    }
+    &__tag {
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      background: rgba(108, 99, 255, 0.1);
+      color: var(--color-accent);
+    }
+
+    /* ── Фото обложки ── */
+    &__cover {
+      width: 100%;
+      border-radius: $radius-lg;
+      overflow: hidden;
+      margin-bottom: $gap-lg;
+      aspect-ratio: 16 / 6;
+
+      @include sm {
+        aspect-ratio: 16 / 9;
+      }
+    }
+    &__cover-img {
+      width: 100%;
+      height: 100%;
+      /* object-fit: cover без потери качества.
+         Шакалинг обычно от CSS transform или неправильного size.
+         Явно указываем размер контейнера через aspect-ratio. */
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      /* Запрет на браузерное сглаживание которое ухудшает резкость */
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+
+    /* ── Заголовок ── */
+    &__title {
+      font-family: $font-4;
+      font-size: $fs-h1;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-color);
+      margin-bottom: $gap-sm;
+    }
+
+    /* ── Мета-строка: дата + время чтения ── */
+    &__meta {
+      display: flex;
+      align-items: center;
+      gap: $gap-md;
+      font-size: 1.3rem;
+      color: #aaa;
+      margin-bottom: $gap-lg;
+      padding-bottom: $gap-md;
+      border-bottom: 1px solid var(--color-border);
+      flex-wrap: wrap;
+    }
+    &__read-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ── Тело статьи ── */
+    &__body {
+      font-size: $fs-default;
+      line-height: 1.8;
+      color: var(--text-color);
+      // max-width: 720px;
+      text-align: justify;
+    }
+
+    /* ── Кнопка назад ── */
+    &__back {
+      // margin-top: 4rem;
+      padding-top: $gap-md;
+      // border-top: 1px solid var(--color-border);
+    }
+    &__back-link {
+      font-size: $fs-md;
+      font-weight: 600;
+      color: var(--color-accent);
+      transition: opacity 0.2s;
+      &:hover {
+        opacity: 0.75;
+      }
+    }
+
+    /* ── Ошибка загрузки ── */
+    &__error {
+      padding: $gap-lg;
+      text-align: center;
+      color: #e05;
+      border: 1px solid rgba(238, 0, 85, 0.2);
+      border-radius: $radius-md;
+      background: rgba(238, 0, 85, 0.04);
+    }
+  }
+</style>

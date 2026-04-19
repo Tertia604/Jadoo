@@ -1,0 +1,41 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Contact from "../components/Contact.astro";
+import Breadcrumbs from "../components/elements/Breadcrumbs.astro";
+import Heading from "../components/elements/Heading.astro";
+---
+
+<Layout
+  title="О нас - Jadoo"
+  description="Узнайте о команде Jadoo - мы помогаем путешественникам открывать мир с комфортом. История, миссия и ценности компании."
+  image="/og-image.png"
+>
+  <Header />
+
+  <main>
+    <!-- Hero страницы -->
+    <section class="about-hero">
+      <div class="container">
+        <Breadcrumbs
+          crumbs={[{ label: "Главная", href: "/" }, { label: "About Us" }]}
+        />
+        <Heading
+          label="Наша история"
+          title="О компании Jadoo"
+          class="about-hero__heading"
+        />
+        <p class="about-hero__lead">
+          Мы помогаем путешественникам открывать мир — с 2018 года. Каждый
+          маршрут создаётся с заботой о деталях.
+        </p>
+      </div>
+    </section>
+
+    <!-- Форма контакта -->
+    <Contact />
+  </main>
+
+  <Footer />
+</Layout>

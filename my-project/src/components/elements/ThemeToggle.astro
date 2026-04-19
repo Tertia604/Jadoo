@@ -1,0 +1,31 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  size?: string;
+}
+const { size = "2rem" } = Astro.props;
+---
+
+<button
+  class="theme-toggle"
+  id="theme-toggle"
+  aria-label="Переключить тему"
+  style={`font-size: ${size}`}
+>
+  <Icon class="theme-toggle__icon theme-toggle__icon--sun" name="ph:sun" />
+  <Icon class="theme-toggle__icon theme-toggle__icon--moon" name="ph:moon" />
+</button>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const btn = document.getElementById("theme-toggle");
+    const html = document.documentElement;
+
+    btn?.addEventListener("click", () => {
+      const next = html.dataset.theme === "dark" ? "light" : "dark";
+      html.dataset.theme = next;
+      localStorage.setItem("theme", next);
+    });
+  });
+</script>

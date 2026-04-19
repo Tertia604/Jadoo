@@ -1,0 +1,126 @@
+---
+interface Props {
+  href?: string;
+  type?: "button" | "submit";
+  class?: string;
+  id?: string;
+  showLoader?: boolean;
+  [x: string]: any; // Для проброса остальных атрибутов (target, disabled, и т.д.)
+}
+
+const {
+  href,
+  type = "button",
+  class: className = "",
+  id,
+  showLoader = false,
+  ...rest
+} = Astro.props;
+
+// Автоматически выбираем тег: если есть ссылка — <a>, иначе — <button>
+const Element = href ? "a" : "button";
+---
+
+<Element
+  href={href}
+  type={href ? undefined : type}
+  class:list={["btn", className]}
+  id={id}
+  {...rest}
+>
+  <span class="btn__text">
+    <slot />
+  </span>
+
+  {showLoader && <span class="btn__loader" aria-hidden="true" />}
+</Element>
+
+<style lang="scss">
+  @use "../../styles/variables" as *;
+  @use "../../styles/_mixins.scss" as *;
+
+  .btn {
+    // 1. Позиционирование и отображение
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+    overflow: hidden;
+
+    // 2. Размеры и отступы (можете подправить под свой макет)
+    padding: 1.6rem 3rem;
+    min-width: 16rem;
+    border-radius: 10px;
+
+    // 3. Шрифты и цвета
+    font-family: inherit; // Или $third-family, если переменная доступна
+    font-size: 1.6rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+
+    // Базовый вид (Золотой)
+    background-color: #f1a501;
+    color: #ffffff;
+    border: 1px solid transparent;
+
+    &:hover:not(:disabled) {
+      background-color: #ffffff;
+      color: #f1a501;
+      border-color: #f1a501;
+      box-shadow: 0 10px 20px rgba(241, 165, 1, 0.2);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    // Внутренние элементы
+    &__text {
+      display: inline-block;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    &__loader {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 2rem;
+      height: 2rem;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: currentColor; // Цвет лоадера подстроится под цвет текста
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      animation: btn-spin 0.8s linear infinite;
+    }
+
+    // Состояние загрузки (активируется через JS добавлением класса)
+    &.is-loading {
+      pointer-events: none; // Защита от повторных кликов
+
+      .btn__text {
+        opacity: 0;
+      }
+
+      .btn__loader {
+        opacity: 1;
+      }
+    }
+  }
+
+  @keyframes btn-spin {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+</style>

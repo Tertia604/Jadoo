@@ -1,0 +1,67 @@
+---
+import Heading from "./elements/Heading.astro";
+import Image from "astro/components/Image.astro";
+import decore from "../assets/image/category-decore.svg";
+import card1 from "../assets/image/card-1.svg";
+import card2 from "../assets/image/card-2.svg";
+import card3 from "../assets/image/card-3.svg";
+import card4 from "../assets/image/card-4.svg";
+
+const CATEGORY = [
+  {
+    url: card1,
+    label: "Calculated Weather",
+    description: "Built Wicket longer admire do barton vanity itself do in it.",
+  },
+  {
+    url: card2,
+    label: "Best Flights",
+    description: "Engrossed listening. Park gate sell they west hard for the.",
+  },
+  {
+    url: card3,
+    label: "Local Events",
+    description:
+      "Barton vanity itself do in it. Preferd to men it engrossed listening. ",
+  },
+  {
+    url: card4,
+    label: "Customization",
+    description:
+      "We deliver outsourced aviation ervices for military customers",
+  },
+];
+---
+
+<section class="section category" id="category">
+  <div class="category__inner container">
+    <Heading
+      label="Category"
+      title="We Offer Best Services"
+      class="category__heading"
+      position="heading--center"
+    />
+
+    <div class="category__cards">
+      {
+        CATEGORY.map(({ url, label, description }, index) => {
+          return (
+            <div class="category__card card" data-index={index}>
+              <Image
+                class="card__img"
+                src={url}
+                alt={label}
+                width="80"
+                height="80"
+              />
+              <span class="card__label">{label}</span>
+              <p class="card__description">{description}</p>
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <Image class="category__decore" src={decore} alt="" aria-hidden="true" />
+  </div>
+</section>

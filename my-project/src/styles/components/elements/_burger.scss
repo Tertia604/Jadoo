@@ -1,0 +1,27 @@
+.burger {
+  display: none;
+  cursor: pointer;
+  z-index: 200;
+
+  svg {
+    font-size: 3rem;
+  }
+
+  @include md {
+    display: flex;
+  }
+
+  &__icon--close {
+    display: none;
+  }
+
+  &.is-active {
+    .burger__icon--open {
+      display: none;
+    }
+
+    .burger__icon--close {
+      display: block;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════════════
+# admin/.htaccess — Правила Apache для PHP-админки
+# ═══════════════════════════════════════════════════════════════════
+#
+# Если вы используете Apache напрямую (без nginx-прокси),
+# положите этот файл в папку admin/
+#
+# Все запросы к /admin/ идут на /admin/index.php
+# ═══════════════════════════════════════════════════════════════════
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Запрещаем прямой доступ к PHP-файлам внутри includes/
+<FilesMatch "^(db|auth|ajax|data|migrations)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Разрешаем только index.php как точку входа
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]

@@ -1,0 +1,143 @@
+<div
+  class="cookie"
+  id="cookie-banner"
+  role="region"
+  aria-label="Cookie consent"
+>
+  <p class="cookie__text">
+    Мы используем куки для улучшения работы сайта.
+    <a class="cookie__link" href="/privacy">Подробнее</a>
+  </p>
+  <div class="cookie__actions">
+    <button class="cookie__btn cookie__btn--accept" id="cookie-accept"
+      >Принять</button
+    >
+    <button class="cookie__btn cookie__btn--decline" id="cookie-decline"
+      >Отклонить</button
+    >
+  </div>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const banner = document.getElementById("cookie-banner")!;
+    const KEY = "cookie-consent";
+
+    if (localStorage.getItem(KEY)) return;
+
+    // Небольшая задержка чтобы не прыгало при загрузке
+    setTimeout(() => banner.classList.add("is-visible"), 800);
+
+    const hide = (value: "accepted" | "declined") => {
+      localStorage.setItem(KEY, value);
+      banner.classList.remove("is-visible");
+    };
+
+    document
+      .getElementById("cookie-accept")!
+      .addEventListener("click", () => hide("accepted"));
+    document
+      .getElementById("cookie-decline")!
+      .addEventListener("click", () => hide("declined"));
+  });
+</script>
+
+<style lang="scss">
+  @use "../styles/variables" as *;
+  @use "../styles/_mixins.scss" as *;
+
+  .cookie {
+    position: fixed;
+    bottom: 2rem;
+    left: 2rem;
+    z-index: 200;
+    max-width: 420px;
+    padding: 2rem 2.4rem;
+    border-radius: $radius-lg;
+    border: 1px solid var(--color-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    box-shadow: $card-shadow;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+
+    // Скрыт по умолчанию
+    opacity: 0;
+    transform: translateY(1rem);
+    pointer-events: none;
+    transition:
+      opacity $duration $ease,
+      transform $duration $ease;
+
+    &.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    &__text {
+      font-size: $fs-sm;
+      color: var(--text-color);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    &__link {
+      color: var(--color-accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+
+    &__actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    &__btn {
+      flex: 1;
+      padding: 1rem 1.6rem;
+      border-radius: $radius-sm;
+      font-size: $fs-sm;
+      font-family: $font-family;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        background $duration $ease,
+        opacity $duration $ease;
+
+      &--accept {
+        background: var(--color-accent);
+        color: #fff;
+        border: none;
+
+        &:hover {
+          opacity: 0.85;
+        }
+      }
+
+      &--decline {
+        background: transparent;
+        color: var(--text-color);
+        border: 1px solid var(--color-border);
+
+        &:hover {
+          border-color: var(--color-accent);
+          color: var(--color-accent);
+        }
+      }
+    }
+
+    @include sm {
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      max-width: unset;
+    }
+  }
+</style>

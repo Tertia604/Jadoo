@@ -1,0 +1,269 @@
+.hero {
+  min-height: calc(100vh - $header-height);
+  position: relative;
+
+  @include bg {
+    min-height: initial;
+
+    &.section {
+      padding-top: 8rem;
+    }
+  }
+
+  @include md {
+    &.section {
+      padding-top: 6rem;
+    }
+  }
+
+  @include sm {
+    &.section {
+      margin-bottom: 0;
+    }
+  }
+
+  &__decore {
+    position: absolute;
+    top: -20rem;
+    right: -6rem;
+    z-index: -1;
+    width: 82rem; // контролируешь размер
+    height: auto;
+    pointer-events: none;
+
+    @include bg {
+      width: 60rem;
+    }
+
+    @include lg {
+      width: 40rem;
+      right: -3rem;
+    }
+
+    @include md {
+      display: none; // на мобиле убираем
+    }
+  }
+
+  &__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: inherit;
+
+    @include md {
+      grid-template-columns: 1fr; // на мобиле одна колонка
+      row-gap: 4rem;
+    }
+  }
+
+  &__info {
+    max-width: 630px;
+
+    @include md {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: none;
+    }
+  }
+
+  &__label {
+    font-weight: 700;
+    font-family: $font-family;
+    letter-spacing: normal;
+    font-size: 2rem;
+    text-transform: uppercase;
+    display: block;
+    color: #df6951;
+    margin-bottom: 2.4rem;
+    line-height: 1;
+
+    @include sm {
+      font-size: 1.6rem;
+    }
+  }
+
+  &__title {
+    max-width: 545px;
+    font-weight: 700;
+    font-size: $fs-h1-title;
+    line-height: 106%;
+    letter-spacing: -0.04em;
+    color: #181e4b;
+    font-family: $font-4;
+    margin-bottom: 3rem;
+
+    @include bg {
+      font-size: $fs-h1;
+    }
+
+    @include md {
+      font-size: 6rem;
+    }
+
+    @include sm {
+      font-size: 5rem;
+    }
+  }
+
+  &__description {
+    font-weight: 500;
+    line-height: 188%;
+    color: #5e6282;
+    max-width: 420px;
+    margin-bottom: 3.4rem;
+
+    @include md {
+      max-width: none;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 4.4rem;
+  }
+
+  &__video {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    cursor: pointer;
+
+    &-btn {
+      width: 5.2rem;
+      height: 5.2rem;
+      border-radius: 50%;
+      background: #df6951;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 15px 30px 0 rgba(223, 105, 81, 0.3);
+      flex-shrink: 0;
+      transition: opacity $duration $ease;
+      position: relative;
+
+      &:hover {
+        opacity: 0.85;
+
+        @include lg {
+          opacity: initial;
+        }
+      }
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: rgba(223, 105, 81, 0.3);
+        animation: ripple 2s ease-out infinite;
+
+        @include lg {
+          display: none;
+        }
+      }
+
+      &::after {
+        animation-delay: 3s;
+      }
+    }
+
+    span {
+      font-weight: 500;
+      font-size: 1.7rem;
+      color: #686d77;
+    }
+
+    @media (max-width: 380px) {
+      flex-direction: column;
+      gap: 1rem;
+    }
+  }
+
+  &__img-box {
+    position: relative;
+    min-height: 75rem; // фиксированная высота блока
+
+    @include bg {
+      min-height: initial;
+    }
+  }
+
+  &__traveller {
+    position: absolute;
+    top: 0;
+    left: -210px;
+    max-width: 87rem;
+    height: auto;
+
+    @include bg {
+      position: initial;
+      width: 100%;
+    }
+
+    @include lg {
+      max-width: 60rem;
+      margin: 0 auto;
+    }
+  }
+
+  &__plane {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+
+    &--1 {
+      width: 15rem;
+      top: 0%;
+      left: 70%;
+
+      @include bg {
+        left: 20%;
+      }
+    }
+
+    @include lg {
+      display: none;
+    }
+  }
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+.typewriter {
+  display: inline-block;
+  border-right: 3px solid var(--color-accent); /* каретка */
+  padding-right: 6px;
+  animation: blink 0.75s step-end infinite;
+}
+
+/* цвет, когда слово набрано полностью */
+.typewriter.is-waiting {
+  border-color: #f1a501;
+}
+
+@keyframes blink {
+  from,
+  to {
+    border-style: solid;
+  }
+  50% {
+    border-color: transparent;
+  }
+}

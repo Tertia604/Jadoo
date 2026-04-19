@@ -1,0 +1,229 @@
+---
+import { Icon } from "astro-icon/components";
+import { Image, getImage } from "astro:assets";
+import logo from "../assets/image/logo.svg";
+
+import g1 from "../assets/image/destinations/destinations-slide1.jpg";
+import g2 from "../assets/image/destinations/destinations-slide2.jpg";
+import g3 from "../assets/image/destinations/destinations-slide3.jpg";
+import g4 from "../assets/image/destinations/destinations-slide4.jpg";
+import g5 from "../assets/image/discover/tab1-1.jpg";
+import g6 from "../assets/image/discover/tab1-2.jpg";
+import g7 from "../assets/image/discover/tab2-1.jpg";
+import g8 from "../assets/image/discover/tab2-2.jpg";
+import g9 from "../assets/image/discover/tab3-1.jpg";
+
+const year = new Date().getFullYear();
+
+const NAV_LINKS = [
+  { label: "Destinations", href: "/#destinations" },
+  { label: "Hotels", href: "/#hotels" },
+  { label: "Discover", href: "/#discover" },
+  { label: "Support", href: "/#faq" },
+  { label: "Contact", href: "/#contact" },
+];
+
+const SOCIAL = [
+  {
+    icon: "ph:instagram-logo",
+    href: "https://instagram.com",
+    label: "Instagram",
+  },
+  { icon: "ph:x-logo", href: "https://x.com", label: "X (Twitter)" },
+  { icon: "ph:threads-logo", href: "https://threads.net", label: "Threads" },
+];
+
+const GALLERY_SOURCES = [g1, g2, g3, g4, g5, g6, g7, g8, g9];
+
+// Полноразмерные версии для лайтбокса
+const fullImages = await Promise.all(
+  GALLERY_SOURCES.map((src) => getImage({ src, format: "jpg", quality: 90 })),
+);
+---
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <!-- Верхняя часть -->
+    <div class="footer__top">
+      <!-- Колонка 1: Лого + описание + соцсети -->
+      <div class="footer__brand">
+        <a href="/" class="footer__logo">
+          <Image src={logo} alt="Jadoo" width={115} height={34} />
+        </a>
+        <p class="footer__desc">
+          We help you plan the trip of your dreams. The best destinations,
+          tours, and unforgettable experiences.
+        </p>
+        <div class="footer__social">
+          {
+            SOCIAL.map(({ icon, href, label }) => (
+              <a
+                class="footer__social-link"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+              >
+                <Icon name={icon} width="20" height="20" />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Колонка 2: Навигация -->
+      <nav class="footer__nav" aria-label="Footer navigation">
+        <p class="footer__col-title">Navigation</p>
+        <ul class="footer__nav-list">
+          {
+            NAV_LINKS.map(({ label, href }) => (
+              <li>
+                <a class="footer__nav-link" href={href}>
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- Колонка 3: Мозаика 3×3 -->
+      <div class="footer__gallery-col">
+        <p class="footer__col-title">Gallery</p>
+        <div class="footer__gallery" id="footer-gallery">
+          {
+            GALLERY_SOURCES.map((src, i) => (
+              <button
+                type="button"
+                class="footer__gallery-btn"
+                data-index={i}
+                data-full={fullImages[i].src}
+                aria-label={`Открыть фото ${i + 1}`}
+              >
+                <Image
+                  src={src}
+                  alt={`Gallery photo ${i + 1}`}
+                  width={160}
+                  height={160}
+                  densities={[1.5, 2]}
+                />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Нижняя часть -->
+    <div class="footer__bottom">
+      <p
+        class="footer__copy tooltip-owner"
+        data-tooltip="Made with love for future projects"
+      >
+        © {year} Jadoo. All rights reserved.
+      </p>
+
+      <div class="footer__bottom-links">
+        <a href="/privacy" class="footer__bottom-link"> Privacy Policy </a>
+        <a href="/terms" class="footer__bottom-link"> Terms of Use </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Лайтбокс -->
+<div
+  class="lightbox"
+  id="lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Просмотр фото"
+>
+  <div class="lightbox__overlay" id="lightbox-overlay"></div>
+  <div class="lightbox__inner">
+    <button
+      type="button"
+      class="lightbox__close"
+      id="lightbox-close"
+      aria-label="Закрыть"
+    >
+      <Icon name="ph:x" width="24" height="24" />
+    </button>
+    <button
+      type="button"
+      class="lightbox__arrow lightbox__arrow--prev"
+      id="lightbox-prev"
+      aria-label="Предыдущее фото"
+    >
+      <Icon name="ph:caret-left" width="28" height="28" />
+    </button>
+    <div class="lightbox__img-wrap">
+      <img class="lightbox__img" id="lightbox-img" src="" alt="" />
+    </div>
+    <button
+      type="button"
+      class="lightbox__arrow lightbox__arrow--next"
+      id="lightbox-next"
+      aria-label="Следующее фото"
+    >
+      <Icon name="ph:caret-right" width="28" height="28" />
+    </button>
+    <div class="lightbox__counter" id="lightbox-counter"></div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const gallery = document.getElementById("footer-gallery");
+    const lightbox = document.getElementById("lightbox")!;
+    const img = document.getElementById("lightbox-img") as HTMLImageElement;
+    const counter = document.getElementById("lightbox-counter")!;
+    const overlay = document.getElementById("lightbox-overlay")!;
+    const closeBtn = document.getElementById("lightbox-close")!;
+    const prevBtn = document.getElementById("lightbox-prev")!;
+    const nextBtn = document.getElementById("lightbox-next")!;
+
+    if (!gallery) return;
+
+    const buttons = Array.from(
+      gallery.querySelectorAll<HTMLButtonElement>(".footer__gallery-btn"),
+    );
+
+    // Берём полноразмерный src из data-full, а не из миниатюры
+    const srcs = buttons.map((btn) => btn.dataset.full!);
+
+    let current = 0;
+
+    const show = (index: number) => {
+      current = (index + srcs.length) % srcs.length;
+      img.src = srcs[current];
+      img.alt = `Фото ${current + 1}`;
+      counter.textContent = `${current + 1} / ${srcs.length}`;
+    };
+
+    const open = (index: number) => {
+      show(index);
+      lightbox.classList.add("is-open");
+      document.body.classList.add("is-lock-soft"); // вместо is-lock
+    };
+
+    const close = () => {
+      lightbox.classList.remove("is-open");
+      document.body.classList.remove("is-lock-soft"); // вместо is-lock
+    };
+
+    buttons.forEach((btn, i) => btn.addEventListener("click", () => open(i)));
+
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    prevBtn.addEventListener("click", () => show(current - 1));
+    nextBtn.addEventListener("click", () => show(current + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowLeft") show(current - 1);
+      if (e.key === "ArrowRight") show(current + 1);
+    });
+  });
+</script>

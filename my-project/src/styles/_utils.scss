@@ -1,0 +1,21 @@
+.container {
+  max-width: $container-width;
+  margin-inline: auto;
+  padding-inline: $container-padding-x;
+}
+
+.section {
+  margin-bottom: 12rem;
+
+  &--top {
+    padding-top: 6rem;
+  }
+
+  @include lg {
+    margin-bottom: 10rem;
+  }
+
+  @include sm {
+    padding-top: 4rem;
+  }
+}

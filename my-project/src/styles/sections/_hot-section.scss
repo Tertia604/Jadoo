@@ -1,0 +1,231 @@
+.hot-section {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $gap-lg;
+
+    @include lg {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @include sm {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// ─── Карточка ────────────────────────────────────────
+.hot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $gap-sm;
+  padding: $gap-lg $gap-md;
+  border-radius: $radius-lg;
+  border: 1px solid var(--color-border);
+  background: var(--body-color);
+  box-shadow: $card-shadow;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    box-shadow $duration $ease,
+    transform $duration $ease,
+    border-color $duration $ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: #f1a501;
+    box-shadow:
+      $card-shadow,
+      0 0 0 1px #f1a501;
+
+    .hot-card__more {
+      color: #f1a501;
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    top: $gap-md;
+    right: $gap-md;
+    background: #df6951;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 0.3rem 0.9rem;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+
+  &__text {
+    font-size: $fs-default;
+    line-height: 1.6;
+    color: var(--text-color);
+    opacity: 0.8;
+    margin: 0;
+    flex: 1;
+
+    // Ровно 3 строки, остальное — «...»
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__time {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 12px;
+    color: var(--text-color);
+    opacity: 0.45;
+    margin-top: auto;
+    padding-top: $gap-sm;
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: $fs-sm;
+    font-weight: 500;
+    transition: color $duration $ease;
+  }
+
+  // ─── Skeleton ──────────────────────────────────────
+  &--skeleton {
+    pointer-events: none;
+    border-color: var(--color-border);
+    box-shadow: none;
+
+    &:hover {
+      transform: none;
+      border-color: var(--color-border);
+      box-shadow: none;
+    }
+  }
+
+  &__skeleton-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: $radius-md;
+    background: var(--color-border);
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+  }
+
+  &__skeleton-line {
+    height: 1.4rem;
+    border-radius: 4px;
+    background: var(--color-border);
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+
+    &--short {
+      width: 40%;
+    }
+    &--mid {
+      width: 70%;
+    }
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+// ─── Модалка ─────────────────────────────────────────
+.hot-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity $duration $ease;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    // backdrop-filter убран — только тёмный фон
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    background: var(--body-color);
+    border: 1px solid var(--color-border);
+    border-radius: $radius-lg;
+    padding: $gap-xl $gap-lg;
+    max-width: 520px;
+    width: calc(100% - $gap-lg);
+    max-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    gap: $gap-md;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+
+    @include sm {
+      padding: $gap-lg $gap-md;
+    }
+  }
+
+  &__close {
+    position: absolute;
+    top: $gap-md;
+    right: $gap-md;
+    @include flex-center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: background $duration $ease;
+
+    &:hover {
+      background: var(--color-border);
+    }
+  }
+
+  &__num {
+    font-size: $fs-sm;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+    margin: 0;
+  }
+
+  &__content {
+    font-size: $fs-default;
+    line-height: 1.7;
+    color: var(--text-color);
+    margin: 0;
+    overflow-y: auto;
+    flex: 1;
+  }
+}

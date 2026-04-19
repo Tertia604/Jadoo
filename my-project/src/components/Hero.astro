@@ -1,0 +1,162 @@
+---
+import Button from "./elements/Button.astro";
+import { Icon } from "astro-icon/components";
+import Image from "astro/components/Image.astro";
+import traveller from "../assets/image/hero-trawaller.png";
+import decore from "../assets/image/hero-decore.png";
+import plane2 from "../assets/image/hero-plane.png";
+---
+
+<section class="section hero" id="hero">
+  <div class="hero__inner container">
+    <div class="hero__info">
+      <div class="hero__label">Best destinations around the world</div>
+      <h1 class="hero__title" id="hero-title">
+        Travel, enjoy and alive a new and
+          <span
+          class="typewriter"
+          data-words='["full", "vibrant", "joyful", "exciting"]'></span>
+        life
+      </h1>
+      <p class="hero__description">
+        Built Wicket longer admire do barton vanity itself do in it. Preferred
+        to sportsmen it engrossed listening. Park gate sell they west hard for
+        the.
+      </p>
+      <div class="hero__actions">
+        <Button class="hero__btn btn btn--primary" href="/">
+          Find out more
+        </Button>
+        <div class="hero__video">
+          <button class="hero__video-btn" id="play-btn">
+            <Icon name="ph:play-fill" width="20" height="20" />
+          </button>
+          <span>Play Demo</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero__img-box">
+      <Image
+        class="hero__traveller"
+        src={traveller}
+        alt="Traveller"
+        loading="eager"
+        fetchpriority="high"
+        width={765}
+        height={900}
+      />
+
+      <Image
+        class="hero__plane hero__plane--1"
+        src={plane2}
+        alt="Decor plane"
+        aria-hidden="true"
+      />
+    </div>
+  </div>
+
+  <Image class="hero__decore" src={decore} alt="" aria-hidden="true" />
+
+  <!-- Видео модалка -->
+  <div class="video-modal" id="video-modal" role="dialog" aria-modal="true">
+    <div class="video-modal__overlay" id="video-overlay"></div>
+    <div class="video-modal__inner">
+      <button class="video-modal__close" id="video-close">
+        <Icon name="ph:x" width="24" height="24" />
+      </button>
+      <div class="video-modal__video-container">
+        <iframe id="video-iframe" src="" allow="autoplay" allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("astro:page-load", () => {
+      const playBtn = document.getElementById("play-btn")!;
+      const modal = document.getElementById("video-modal")!;
+      const overlay = document.getElementById("video-overlay")!;
+      const closeBtn = document.getElementById("video-close")!;
+      const iframe = document.getElementById(
+        "video-iframe"
+      ) as HTMLIFrameElement;
+
+      const VIDEO_URL = "https://www.youtube.com/embed/0kp3P2CLc7Y?autoplay=1";
+
+      function openModal() {
+        iframe.src = VIDEO_URL;
+        modal.classList.add("is-open");
+        document.body.classList.add("is-lock-soft");
+      }
+
+      function closeModal() {
+        iframe.src = "";
+        modal.classList.remove("is-open");
+        document.body.classList.remove("is-lock-soft");
+      }
+
+      playBtn.addEventListener("click", openModal);
+      overlay.addEventListener("click", closeModal);
+      closeBtn.addEventListener("click", closeModal);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+    });
+
+    const apiUrl =
+      window.location.hostname === "localhost" ||
+      window.location.hostname.endsWith(".local")
+        ? "http://joom/api.php"
+        : "/api.php";
+
+    fetch(apiUrl)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.hero?.title) {
+          const el = document.getElementById("hero-title");
+          if (el) el.textContent = data.hero.title;
+        }
+      })
+      .catch(() => {});
+
+    const tw = document.querySelector<HTMLElement>(".typewriter");
+    if (tw) {
+      const words: string[] = JSON.parse(tw.dataset.words ?? "[]");
+      let wordIdx = 0,
+        charIdx = 0,
+        deleting = false;
+
+      const type = () => {
+        const word = words[wordIdx];
+
+        // Рисуем текущее состояние слова
+        tw.textContent = word.substring(0, charIdx);
+
+        let delay = deleting ? 60 : 120;
+
+        if (!deleting) {
+          tw.classList.remove("is-waiting"); // Убираем мигание при наборе
+
+          if (charIdx < word.length) {
+            charIdx++; // Продолжаем печатать
+          } else {
+            tw.classList.add("is-waiting");
+            delay = 1500; // Пауза, когда слово напечатано полностью
+            deleting = true;
+          }
+        } else {
+          if (charIdx > 0) {
+            charIdx--; // Удаляем по одной букве
+          } else {
+            deleting = false;
+            wordIdx = (wordIdx + 1) % words.length;
+            delay = 400; // Пауза перед началом нового слова
+          }
+        }
+
+        setTimeout(type, delay);
+      };
+      type();
+    }
+  </script>
+</section>

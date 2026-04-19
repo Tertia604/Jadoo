@@ -1,0 +1,85 @@
+---
+import { ClientRouter } from "astro:transitions";
+import ScrollUp from "../components/elements/ScrollUp.astro";
+import "../styles/global.scss";
+// Вынесены стили чтобы не ломался swiper при возврате на страницу по клику на лого
+import "swiper/css";
+import "swiper/css/pagination";
+import CookieBanner     from "../components/CookieBanner.astro";
+// TelegramWidget — плавающая кнопка связи (появляется на всех страницах)
+import TelegramWidget  from "../components/TelegramWidget.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = "My Landing",
+  description = "Описание сайта по умолчанию",
+  image = "/og-image.png",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Тема (скрипт выполняется до отрисовки страницы - тема применяется сразу)-->
+    <script is:inline>
+      function applyTheme() {
+        const saved = localStorage.getItem("theme");
+        const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          saved ?? (dark ? "dark" : "light");
+      }
+      applyTheme();
+      document.addEventListener("astro:page-load", applyTheme);
+    </script>
+
+    <!-- SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph — базовые теги, страницы могут добавить свои через slot="head" -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Jadoo" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <!-- Слот для дополнительных мета-тегов (og:url, article:tag и др.) -->
+    <!-- Используется в [slug].astro: <meta slot="head" property="og:url" content={url} /> -->
+    <slot name="head" />
+
+    <!-- Alpine.js -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.8/dist/cdn.min.js"
+    ></script>
+
+    <!-- Плавные переходы между страницами -->
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+    <CookieBanner />
+    <ScrollUp />
+    <!-- Плавающая кнопка Telegram — появляется на всех страницах слева -->
+    <TelegramWidget />
+  </body>
+</html>

@@ -1,0 +1,51 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol
+    class="breadcrumbs__list"
+    itemscope
+    itemtype="https://schema.org/BreadcrumbList"
+  >
+    {
+      crumbs.map((crumb, i) => (
+        <li
+          class="breadcrumbs__item"
+          itemprop="itemListElement"
+          itemscope
+          itemtype="https://schema.org/ListItem"
+        >
+          {crumb.href ? (
+            <a href={crumb.href} class="breadcrumbs__link" itemprop="item">
+              <span itemprop="name">{crumb.label}</span>
+            </a>
+          ) : (
+            <span
+              class="breadcrumbs__current"
+              itemprop="name"
+              aria-current="page"
+            >
+              {crumb.label}
+            </span>
+          )}
+          <meta itemprop="position" content={String(i + 1)} />
+          {i < crumbs.length - 1 && (
+            <span class="breadcrumbs__sep" aria-hidden="true">
+              /
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

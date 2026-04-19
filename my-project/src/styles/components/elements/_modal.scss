@@ -1,0 +1,61 @@
+.video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  @include flex-center;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity $duration $ease,
+    visibility $duration $ease;
+
+  &.is-open {
+    visibility: visible;
+    opacity: 1;
+  }
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    width: 90%; // На мобилках ширина 90% от экрана
+    max-width: 900px; // На десктопе максимум 900px
+  }
+
+  // Магия адаптивности тут:
+  &__video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9; // Автоматически вычисляет высоту
+    background: #000;
+    border-radius: 8px; // Приятное скругление
+    overflow: hidden;
+
+    iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  }
+
+  &__close {
+    position: absolute;
+    top: -4rem;
+    right: 0;
+    color: #fff;
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    @include md {
+      top: -3.5rem; // Чуть ближе на мобилках
+    }
+  }
+}

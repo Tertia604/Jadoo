@@ -1,0 +1,28 @@
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  transition: opacity $duration $ease;
+
+  &:hover {
+    opacity: 0.7;
+  }
+
+  &__icon {
+    display: none;
+  }
+}
+
+[data-theme="light"] .theme-toggle__icon--sun {
+  display: block;
+}
+[data-theme="dark"] .theme-toggle__icon--moon {
+  display: block;
+}

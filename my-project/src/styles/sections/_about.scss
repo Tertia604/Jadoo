@@ -1,0 +1,122 @@
+// ─── About Hero ─────────────────────────────────────
+.about-hero {
+  padding-top: $gap-lg;
+  padding-bottom: $gap-lg;
+
+  &__lead {
+    font-size: $fs-md;
+    color: var(--text-color);
+    opacity: 0.7;
+    margin-top: $gap-sm;
+    line-height: 1.7;
+  }
+}
+
+// ─── About Content ───────────────────────────────────
+.about-content {
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $gap-xl;
+    align-items: start;
+
+    @include md {
+      grid-template-columns: 1fr;
+      gap: $gap-lg;
+    }
+  }
+
+  &__title {
+    font-size: $fs-h2;
+    margin-bottom: $gap-md;
+    color: var(--text-color);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-sm;
+
+    p {
+      font-size: $fs-default;
+      line-height: 1.8;
+      color: var(--text-color);
+      opacity: 0.8;
+    }
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $gap-md;
+  }
+}
+
+// ─── About Stat Cards ───────────────────────────────
+.about-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: $gap-md;
+  border: 1px solid var(--color-border);
+  border-radius: $radius-lg;
+  background: var(--body-color);
+  box-shadow: $card-shadow;
+
+  &__num {
+    font-size: $fs-h2;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: var(--text-color);
+    opacity: 0.6;
+  }
+}
+
+// ─── Breadcrumbs ────────────────────────────────────
+.breadcrumbs {
+  margin-bottom: $gap-md;
+
+  &__list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  &__link {
+    font-size: $fs-sm;
+    color: #f1a501;
+    text-decoration: none;
+    transition: opacity $duration $ease;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+
+  &__current {
+    font-size: $fs-sm;
+    color: var(--text-color);
+    opacity: 0.5;
+  }
+
+  &__sep {
+    font-size: $fs-sm;
+    color: var(--text-color);
+    opacity: 0.3;
+  }
+}
