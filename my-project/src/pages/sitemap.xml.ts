@@ -26,25 +26,25 @@ export const GET: APIRoute = async ({ site }) => {
 
   // ── Статические страницы ─────────────────────────────────
   const staticPages = [
-    { url: "/",        changefreq: "weekly",  priority: "1.0" },
-    { url: "/articles", changefreq: "daily",  priority: "0.9" },
-    { url: "/about",   changefreq: "monthly", priority: "0.6" },
+    { url: "/", changefreq: "weekly", priority: "1.0" },
+    { url: "/articles", changefreq: "daily", priority: "0.9" },
+    { url: "/about", changefreq: "monthly", priority: "0.6" },
   ];
 
   // ── Статьи из БД ─────────────────────────────────────────
   let articles: { slug: string; updated_at: string }[] = [];
   try {
     const mysql = await import("mysql2/promise");
-    const conn  = await mysql.createConnection({
-      host:     import.meta.env.DB_HOST || "localhost",
+    const conn = await mysql.createConnection({
+      host: import.meta.env.DB_HOST || "localhost",
       database: import.meta.env.DB_NAME || "siteadmin",
-      user:     import.meta.env.DB_USER || "root",
+      user: import.meta.env.DB_USER || "root",
       password: import.meta.env.DB_PASS || "",
-      charset:  "utf8mb4",
+      charset: "utf8mb4",
     });
 
     const [rows] = await conn.execute(
-      "SELECT slug, updated_at FROM articles WHERE status='published' AND slug IS NOT NULL ORDER BY updated_at DESC"
+      "SELECT slug, updated_at FROM articles WHERE status='published' AND slug IS NOT NULL ORDER BY updated_at DESC",
     );
     articles = rows as { slug: string; updated_at: string }[];
     await conn.end();
@@ -61,7 +61,7 @@ export const GET: APIRoute = async ({ site }) => {
     <loc>${base}${p.url}</loc>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
-  </url>`
+  </url>`,
     )
     .join("");
 
@@ -73,7 +73,7 @@ export const GET: APIRoute = async ({ site }) => {
     <lastmod>${new Date(a.updated_at).toISOString().split("T")[0]}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-  </url>`
+  </url>`,
     )
     .join("");
 
